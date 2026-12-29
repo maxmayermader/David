@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { Input, Segmented } from "@/components/marble/fields";
 import { Button, SectionLabel, Slab } from "@/components/marble/primitives";
@@ -167,7 +168,12 @@ export function ExercisesView() {
                         className="flex items-baseline gap-3 py-2 text-sm"
                       >
                         <div className="min-w-0 flex-1">
-                          <span className="font-medium">{e.name}</span>
+                          <Link
+                            href={`/exercises/view?key=${encodeURIComponent(e.key)}`}
+                            className="hover:text-accent-text font-medium hover:underline"
+                          >
+                            {e.name}
+                          </Link>
                           {e.custom && (
                             <span className="border-accent/60 text-accent-text ml-2 rounded-full border px-2 py-0.5 text-[11px]">
                               yours

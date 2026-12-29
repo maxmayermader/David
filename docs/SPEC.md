@@ -141,9 +141,9 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 
 **FR-STR-03 History.** Calendar heatmap of training days; workout list with detail (sets table, e1RM per set, PR badges).
 
-**FR-STR-04 PRs.** Detect e1RM PRs, rep PRs at a given load, and new progression levels. Show a timeline.
+**FR-STR-04 PRs.** Detect e1RM PRs, rep PRs at a given load, new progression levels and longer holds at a level, from the second session of an exercise on (D-26). Show a timeline.
 
-**FR-STR-05 Weekly volume per muscle.** Hard sets per muscle per week (primary = 1, secondary = 0.5), shown as a stacked chart.
+**FR-STR-05 Weekly volume per muscle.** Hard sets per muscle per week (primary = 1, secondary = 0.5), shown as a stacked chart by region (Push/Pull/Legs/Core) plus a per-muscle table (D-26).
 
 ### 7.2 Ratings
 
@@ -219,7 +219,7 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 - **Marble texture:** procedural SVG (`feTurbulence` + displacement, tinted), generated once and cached as a CSS background. Low contrast (≤ 4% luminance variance) so text stays readable. No image files and no photos of the statue.
 - **Type:** headings in _Cormorant Garamond_ (classical serif, small caps for section labels, Roman-numeral tier subdivisions I/II/III). Body and numbers in _Inter_ with tabular numerals.
 - **Surfaces:** cards look like polished slabs: 1 px vein-colored border, soft inner highlight, generous padding. Gold is used sparingly: PRs, "David" tier, primary buttons.
-- **Charts:** stone palette (charcoal, slate, verdigris, terracotta, gold for PR markers), hairline gridlines, serif chart titles. Follow the `dataviz` skill when building charts (contrast and colorblind checks in both themes).
+- **Charts:** stone palette (`--series-1..4`: blue, terracotta, verdigris, gold; `--chart-line` gold for single series and record rings; `--heat-1..4` for the training heatmap), hairline gridlines, serif chart titles, hover tooltips, a table beside every chart. Follow the `dataviz` skill when building charts (contrast and colorblind checks in both themes, D-25).
 - **Signature pieces:** the statue body map on the dashboard; tier badges as small carved medallions; an upload screen with "Bring the marble" copy and a chisel-strike progress animation; an empty state of an uncarved block with "Your statue starts here".
 - **Accessibility:** WCAG 2.1 AA contrast in both themes. Tiers are never told apart by color alone (label + texture + number). Full keyboard navigation of the body map. Respects `prefers-reduced-motion`.
 

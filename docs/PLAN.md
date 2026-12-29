@@ -130,6 +130,14 @@ Goal: settle the open items with **your real files** before building on assumpti
 
 **Exit:** your weighted pull-up e1RM chart matches a hand calculation on 3 sessions. Dashboard loads in < 1 s with your full history.
 
+> **Status 2026-12-29: done.** Exit criteria met: `src/lib/analytics/analytics.test.ts` checks pull-up e1RMs against a hand calculation on 3 sessions (114.583 / 119.132 / 118.735 kg at 80 kg BW), and the e2e test checks a set against one in the browser (6 × +100 lb at 168 lb → +148.5 lb 1RM). Your real Pull session shows +136.5 lb (6 × +90 lb at 76.2 kg, = 136.6 by hand). Five years of synthetic training (19.5k sets) is analysed in ~90 ms. Notes:
+>
+> - No derived cache: analytics are recomputed in memory from the stored sets whenever data changes (D-24). Rule changes, edits and imports are picked up automatically.
+> - New: exercise page (`/exercises/view?key=…`) with e1RM trend, top set, volume, reps at bodyweight, hold level and seconds, records, sessions table; per-set e1RM and record badges on workout pages; training-day heatmap on History; dashboard with this week, weekly hard sets by region, sets per muscle, record timeline and your lifts.
+> - Bodyweight exercises show the 1RM as added weight by default ("+136.5 lb"), with a toggle to include bodyweight.
+> - Chart colours are validated for colour-blind separation and contrast in both themes (D-25).
+> - Playwright `e2e/progress.spec.ts` covers two sessions → record, charts, per-set e1RM and the heatmap.
+
 ## Phase 5: Ratings, body map, population (≈5 days)
 
 | #   | Task                                                                                                                                         | Covers            |

@@ -1,6 +1,7 @@
 "use client";
 // One workout: its sets grouped by exercise, each editable (FR-IMP-07).
 import { useLiveQuery } from "dexie-react-hooks";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useExercises } from "@/components/exercises/useLibrary";
@@ -24,7 +25,40 @@ import {
   updateSet,
 } from "@/lib/workouts/edit";
 import { SetEditor } from "./SetEditor";
+import { useAnalytics } from "@/components/analytics/useAnalytics";
+import { PrBadge } from "@/components/exercises/PrBadge";
+import type { SetStrength } from "@/lib/calc/e1rm";
+import type { ExerciseDef } from "@/lib/exercises/types";
 import { SetValue } from "./SetValue";
+
+/** FR-STR-01: e1RM beside each working set ("+X" over bodyweight for calisthenics). */
+function SetE1rm({
+  strength,
+  exercise,
+}: {
+  strength?: SetStrength;
+  exercise?: ExerciseDef;
+}) {
+  if (strength?.kind !== "lift")
+    return <span className="w-32" aria-hidden="true" />;
+  const added =
+    exercise?.kind !== "weighted" && strength.addedE1rmKg !== undefined;
+  const v = added ? strength.addedE1rmKg! : strength.e1rmKg;
+  return (
+    <span
+      className="text-muted w-32 text-xs tabular-nums"
+      title={
+        added
+          ? "Estimated 1RM as added weight over bodyweight"
+          : "Estimated one-rep max"
+      }
+    >
+      {strength.confidence === "low" ? "~" : ""}
+      {added && v >= 0 ? "+" : ""}
+      <UnitValue kind="load" si={v} /> 1RM
+    </span>
+  );
+}
 
 interface Block {
   key: string;
@@ -37,6 +71,7 @@ export function WorkoutDetail() {
   const id = useSearchParams().get("id") ?? "";
   const router = useRouter();
   const library = useExercises();
+  const derived = useAnalytics();
   const data = useLiveQuery(async () => {
     const db = getDb();
     const activity = await db.activities.get(id);
@@ -119,7 +154,16 @@ export function WorkoutDetail() {
                   <h2
                     className={`font-serif text-2xl font-semibold ${b.label === "Unmapped" ? "text-negative" : ""}`}
                   >
-                    {b.label}
+                    {ex ? (
+                      <Link
+                        href={`/exercises/view?key=${encodeURIComponent(ex.key)}`}
+                        className="hover:text-accent-text hover:underline"
+                      >
+                        {b.label}
+                      </Link>
+                    ) : (
+                      b.label
+                    )}
                   </h2>
                   {b.sublabel && (
                     <span className="text-muted text-xs">
@@ -139,7 +183,14 @@ export function WorkoutDetail() {
                       <span className="min-w-36">
                         <SetValue set={s} exercise={ex} />
                       </span>
-                      <span className="flex flex-1 flex-wrap gap-1.5 text-[11px]">
+                      <SetE1rm
+                        strength={derived?.analytics.strength.get(s.id)}
+                        exercise={ex}
+                      />
+                      <span className="flex flex-1 flex-wrap items-center gap-1.5 text-[11px]">
+                        {derived?.analytics.setPrs.get(s.id)?.map((k) => (
+                          <PrBadge key={k} kind={k} />
+                        ))}
                         {s.flags.probablySkipped && (
                           <Badge>pressed through</Badge>
                         )}

@@ -116,7 +116,16 @@ Each family has a ladder of level indices, for example:
 L = level + clamp(0.5·log2(t / 10 s), −0.5, +0.5)     // a 10 s hold = level itself; 40 s = level + 0.5 (capped)
 ```
 
+A hold with no ladder (plank, side plank) only reports seconds.
+
 The standards for holds are level thresholds, e.g. planche: Beg 1.0, Nov 2.0, Int 3.0, Adv 4.0, Elite 6.0. Then score via §3.2 with `x = L`. Bodyweight and age adjustments don't apply to holds.
+
+### 3.5 Progress and records (FR-STR-02/04/05)
+
+- **Session best** = max e1RM over its working sets (not warm-ups, not pressed through). **Trend** = exponential moving average of session bests, `trend ← trend + 0.35·(best − trend)` (`TREND_ALPHA`).
+- **Added 1RM** (bodyweight exercises) = e1RM_total − k·BW on that day.
+- **Records** are judged against all earlier sessions, from the second session on: e1RM above the previous best; more reps than ever at that added load or any heavier one (assisted: at that assistance or less); a level above the highest so far; a longer hold at a level already reached.
+- **Weekly hard sets**: per muscle, each working set adds the catalog weight if it's ≥ 0.5 (primary 1, secondary 0.5; minor 0.25 doesn't count). Per region, a set adds the largest such weight among its muscles in that region.
 
 ## 4. Muscle and overall scores
 

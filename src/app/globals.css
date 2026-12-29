@@ -21,6 +21,17 @@
   --negative: #a4452e;
   --stone: #d9d4cb;
   --vein-ink: 74, 68, 60;
+  /* Charts (validated with the dataviz palette checker: CVD + contrast vs surface). Push · Pull · Legs · Core. */
+  --series-1: #3a6fb0;
+  --series-2: #c4502e;
+  --series-3: #0f9080;
+  --series-4: #b07a22;
+  --chart-line: #b07a22;
+  /* Training-day heatmap: one hue, light → dark. */
+  --heat-1: #ecdcb8;
+  --heat-2: #d9b878;
+  --heat-3: #b9893c;
+  --heat-4: #7f5a1c;
   --shadow:
     0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(42 39 36 / 0.06),
     0 8px 24px -12px rgb(42 39 36 / 0.18);
@@ -41,6 +52,15 @@
   --negative: #e0846c;
   --stone: #4a4744;
   --vein-ink: 236, 232, 225;
+  --series-1: #5b8fd6;
+  --series-2: #e0734f;
+  --series-3: #14a896;
+  --series-4: #c08a32;
+  --chart-line: #c08a32;
+  --heat-1: #3d3424;
+  --heat-2: #6b5530;
+  --heat-3: #a07a3a;
+  --heat-4: #d9b371;
   --shadow:
     0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.4),
     0 10px 30px -12px rgb(0 0 0 / 0.6);
