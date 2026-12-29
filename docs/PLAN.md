@@ -151,6 +151,11 @@ Goal: settle the open items with **your real files** before building on assumpti
 
 **Exit:** every muscle you train has a tier. "How is this calculated?" reproduces each number from its inputs. A sanity review with you: do the tiers _feel_ right? Tune config if not.
 
+> **Status 2026-12-29: built; your review is open.** Scoring, aggregation and explanations are tested (`calc/score.test.ts`, `analytics/ratings.test.ts`, `e2e/ratings.spec.ts`). A muscle needs two sessions of a primary exercise within 180 days (ALGORITHMS §4), and your samples hold one of each, so your statue stays uncarved until you import more. Notes:
+>
+> - Statue on the dashboard with overall tier, strongest and weakest muscles and a hover card; muscle pages (`/muscles/view?m=…`); score and tier on exercise pages.
+> - Comparison with lifters or everyone is off by default (D-28). Standards: D-27.
+
 ## Phase 6: Progressive overload (≈3 days)
 
 | #   | Task                                                                                                             | Covers    |

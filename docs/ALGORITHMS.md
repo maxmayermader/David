@@ -78,7 +78,7 @@ A(age) = 0.85 + 0.0214·(age − 16)   for 16 ≤ age < 23
        = max(0.6, 1 − 0.01·(age − 40)) for age > 40
 ```
 
-Seed standards (male, `ratio_ref`; female = ×0.65 upper body, ×0.75 lower body until a dedicated table is written). **This table is written by us from widely published rules of thumb. Review it in Phase 5.**
+Seed standards (male, `ratio_ref`; female = ×0.65 upper body, ×0.75 lower body). **Written by us from widely published rules of thumb: estimates.** The full table is `src/lib/exercises/standards.ts`; the main lifts are:
 
 | Exercise           | Beg  | Nov  | Int  | Adv  | Elite |
 | ------------------ | ---- | ---- | ---- | ---- | ----- |
@@ -100,9 +100,15 @@ Interpolate the age- and bodyweight-adjusted value `x` piecewise-linearly throug
 
 Clamp to [0, 100]. Tier = SPEC FR-RAT-05 bands. Subdivision I/II/III = the band's lower, middle or upper third.
 
+Also in the code table: curl (0.2 / 0.35 / 0.5 / 0.65 / 0.85), pushdown, lateral raise (per hand), face pull, calf raise, Russian twist. **Core moves** that only move a share k of bodyweight (dragon flag, ab wheel, hanging leg raise) use thresholds `k × [1.05, 1.15, 1.3, 1.45, 1.65]` (dragon flag `k × [0.95, 1.05, 1.18, 1.35, 1.55]`), with no allometry or sex scaling, so they measure reps.
+
+**Hold levels** (male / female): planche and front lever 1, 2, 3, 4, 6 / 1, 1.5, 2.5, 3.5, 5; L-sit 1, 2, 3, 3.5, 4.5; Copenhagen 1, 1.5, 2, 2.5, 3.5.
+
+Each session is scored with that day's bodyweight and age (D-13).
+
 ### 3.3 Exercises without their own standards
 
-They borrow a related standard through a **transfer factor** (e.g. incline bench = 0.85 × bench, dumbbell bench per hand = 0.37 × bench). Exercises with no mapping are tracked and charted but **not scored**.
+They borrow a related standard through a **transfer factor**: thresholds = factor × the borrowed thresholds (incline bench 0.85 × bench, dumbbell bench per hand 0.37 × bench, ring dip 0.95 × dip, so rings score a little higher). Plain and side planks have no standard: tracked and charted but **not scored**.
 
 ### 3.4 Isometric holds
 
@@ -149,7 +155,7 @@ d(t) = 1                                   t ≤ 28
      = max(0.85, 1 − 0.005·(t − 28)/7)     t > 28        // −0.5%/week after 4 weeks, floor 85%
 ```
 
-All-time best = max with no decay.
+All-time best = max with no decay. For holds the level index isn't a quantity, so decay multiplies the **score** instead. The current score is the best of each session's decayed score.
 
 ### 4.2 Population percentile (FR-RAT-07)
 

@@ -42,6 +42,7 @@ import { formatDay, plural } from "@/lib/format";
 import { MUSCLE_NAME, type MuscleId } from "@/lib/muscles";
 import { usePrefs } from "@/lib/prefs/prefs";
 import { fromSI, roundTo } from "@/lib/units/units";
+import { ExerciseRatingCard } from "@/components/ratings/ExerciseRatingCard";
 import { PrBadge, prText } from "./PrBadge";
 
 function Stat({
@@ -188,6 +189,7 @@ export function ExerciseProgress() {
         </ButtonLink>
       </PageHeader>
       <p className="text-muted -mt-4 mb-6 text-sm">{primary.join(" · ")}</p>
+      <ExerciseRatingCard exerciseKey={key} />
 
       {sessions.length === 0 ? (
         <Slab>

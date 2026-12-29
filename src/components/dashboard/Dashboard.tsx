@@ -1,6 +1,5 @@
 "use client";
-// Statue page, Phase 4 part: this week, weekly hard sets per region (FR-STR-05), recent records (FR-STR-04), your lifts.
-// Muscle ratings on the body map arrive in Phase 5.
+// Statue page: the rated statue (FR-RAT-02/06), this week, weekly hard sets (FR-STR-05), records (FR-STR-04), your lifts.
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -24,6 +23,7 @@ import {
   type Range,
 } from "@/components/charts/Chart";
 import { PrBadge, prText } from "@/components/exercises/PrBadge";
+import { StatueHero } from "@/components/ratings/StatueHero";
 import { EmptyState } from "@/components/marble/EmptyState";
 import { todayLocal } from "@/components/marble/fields";
 import { ButtonLink, SectionLabel, Slab } from "@/components/marble/primitives";
@@ -148,6 +148,7 @@ export function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
+      <StatueHero />
       <div
         className="grid grid-cols-2 gap-3 lg:grid-cols-4"
         data-testid="dashboard-tiles"
