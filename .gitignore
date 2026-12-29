@@ -42,3 +42,8 @@ next-env.d.ts
 
 # local Garmin samples (personal data, never commit)
 /samples/
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
