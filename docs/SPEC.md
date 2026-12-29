@@ -71,9 +71,10 @@
 - AC: unit tests on synthetic FITs (built with the SDK encoder, so no personal data is committed) cover every rule above. Golden tests over your real files in `samples/` run locally and are skipped when that folder is missing.
 - AC: other activity types (cycling, walking, etc.) are imported as plain activities and ignored by ratings.
 
-**FR-IMP-04 De-duplicate.** Re-uploading the same file, or an overlapping zip, never creates duplicates. Key = FIT `file_id` (manufacturer + serial number + time created), with a fallback of a hash of the file bytes.
+**FR-IMP-04 De-duplicate.** Re-uploading the same file, or an overlapping zip, never creates duplicates. Key = FIT `file_id` (manufacturer + serial number + time created), with a fallback of a hash of the file bytes only when `file_id` is missing. The same activity can arrive as different files (re-encoded exports strip workout steps/notes, FIT-FINDINGS 13). On a duplicate, keep the richer copy's workout steps and notes, and never overwrite your edits.
 
 - AC: importing the same zip twice → second import reports "0 new, N already imported".
+- AC: importing a stripped copy and then the original of the same activity (in either order) → one activity that has the notes.
 
 **FR-IMP-05 Preserve edits.** A re-import never overwrites sets you edited or remapped in the app.
 
@@ -122,7 +123,7 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 
 - AC: with no entries, the app asks for a current weight before computing ratings.
 
-**FR-PRO-03 Units (D-14).** Defaults: lb, lb, ft-in, mi, min/mi, ft. Each measurement type is set on its own in Settings, and every displayed value has an inline toggle (click the unit to flip it). Storage is SI. Loads display rounded to sensible plate increments (lb: 2.5, kg: 1.25).
+**FR-PRO-03 Units (D-14).** Defaults: lb, lb, ft-in, mi, min/mi, ft. Each measurement type is set on its own in Settings, and every displayed value has an inline toggle (click the unit to flip it). Storage is SI. Logged loads display to 0.5 lb / 0.25 kg (what you actually entered, see FIT-FINDINGS 3). Recommended loads round to plate increments (2.5 lb / 1.25 kg).
 
 - AC: a round trip lb→kg→lb never drifts (store SI, convert only for display; values you enter are stored with full precision).
 

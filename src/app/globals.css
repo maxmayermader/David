@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* The David: "Marble" design system (docs/SPEC.md §11).
+   Two themes on <html data-theme>: Carrara (light) and Nero Marquina (dark).
+   src/lib/design/contrast.test.ts parses this file and checks WCAG AA contrast for every text/background pair. */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f2ec;
+  --surface: #fbfaf7;
+  --surface-2: #efebe3;
+  --vein: #c9c4bb;
+  --text: #2a2724;
+  --muted: #6b655d;
+  --accent: #b08d57;
+  --accent-text: #7f6236;
+  --on-accent: #1f1a12;
+  --positive: #3e7564;
+  --negative: #a4452e;
+  --stone: #d9d4cb;
+  --vein-ink: 74, 68, 60;
+  --shadow:
+    0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(42 39 36 / 0.06),
+    0 8px 24px -12px rgb(42 39 36 / 0.18);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141414;
+  --surface: #1d1c1b;
+  --surface-2: #262523;
+  --vein: #3a3836;
+  --text: #ece8e1;
+  --muted: #a39c92;
+  --accent: #c9a66b;
+  --accent-text: #d4b47e;
+  --on-accent: #1a150d;
+  --positive: #6fb29e;
+  --negative: #e0846c;
+  --stone: #4a4744;
+  --vein-ink: 236, 232, 225;
+  --shadow:
+    0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.4),
+    0 10px 30px -12px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-vein: var(--vein);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-stone: var(--stone);
+  --font-serif: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings:
+    "tnum" 1,
+    "cv11" 1;
+}
+
+/* Procedural marble: SVG turbulence creases become veins. No image files.
+   The vein colour comes from --vein-ink via a mask so one texture serves both themes. */
+.marble-bg {
+  position: relative;
+  isolation: isolate;
+}
+.marble-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: rgb(var(--vein-ink));
+  opacity: 0.07;
+  -webkit-mask-image: var(--marble-veins);
+  mask-image: var(--marble-veins);
+  -webkit-mask-size: 900px 900px;
+  mask-size: 900px 900px;
+}
+[data-theme="dark"] .marble-bg::before {
+  opacity: 0.09;
+}
+
+:root {
+  --marble-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.0022 0.0065' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 0 0 0 1.05'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='gamma' exponent='2.6'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='900' height='900' filter='url(%23v)'/%3E%3C/svg%3E");
+}
+
+/* Polished slab: the card surface. */
+.slab {
+  background: linear-gradient(
+    160deg,
+    var(--surface) 0%,
+    var(--surface) 55%,
+    var(--surface-2) 100%
+  );
+  border: 1px solid var(--vein);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.small-caps-label {
+  font-family: var(--font-serif);
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -49,6 +49,8 @@ tests/fixtures/fit/     # your sample FIT files (anonymized) + expected JSON
 
 ## Phase 0: Spike and scaffold (≈2–3 days)
 
+> **Status 2026-12-29: done** except for linking the Vercel project (needs your login). O-1 resolved, O-2 deferred, O-3 partly resolved: see FIT-FINDINGS.md.
+
 Goal: settle the open items with **your real files** before building on assumptions.
 
 | #   | Task                                                                                                                                                                 | Covers   |
@@ -63,6 +65,8 @@ Goal: settle the open items with **your real files** before building on assumpti
 **Exit:** O-1..O-3 resolved, fixtures committed, an empty app deployed to a Vercel preview URL.
 
 ## Phase 1: Marble design system and app shell (≈3 days)
+
+> **Status 2026-12-29: done.** `/styleguide` shows every component in both themes, and `src/lib/design/contrast.test.ts` checks AA for all text tokens. Theme and unit preferences live in localStorage for now (`src/lib/prefs`) and move into the Dexie profile in Phase 2/3. The body map is v0: an original figure with a subtle contrapposto, to refine once real scores exist.
 
 | #   | Task                                                                                                               | Covers    |
 | --- | ------------------------------------------------------------------------------------------------------------------ | --------- |
