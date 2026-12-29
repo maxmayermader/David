@@ -1,0 +1,185 @@
+# The David — Algorithms
+
+Every formula here becomes a **pure TypeScript function** in `src/lib/calc/` with unit tests (NFR-03). All constants live in `src/lib/calc/config.ts` so they can be tuned without touching logic. Units inside these functions are SI (kg, m, s).
+
+---
+
+## 1. e1RM for a single set
+
+Inputs: load `w` (kg), reps `r`.
+
+| Reps  | Formula                                                  | Confidence            |
+| ----- | -------------------------------------------------------- | --------------------- |
+| r = 1 | `w`                                                      | high                  |
+| 2–10  | mean of Epley `w·(1 + r/30)` and Brzycki `w·36/(37 − r)` | high                  |
+| 11–20 | Wathan `100·w / (48.8 + 53.8·e^(−0.075·r))`              | medium                |
+| > 20  | Wathan at r = 20 (capped)                                | low, shown with a "~" |
+
+- A session's e1RM for an exercise = the max over its working sets.
+- Sets with `r = 0` or no load data are ignored for e1RM but still count toward volume where possible.
+
+## 2. Effective load (bodyweight, weighted, assisted)
+
+`BW` = bodyweight on that date (FR-PRO-02). `k` = the exercise's bodyweight coefficient (share of BW actually moved).
+
+```
+effectiveLoad = k·BW + added − assistance
+e1RM_total    = e1RM(effectiveLoad, r)            // §1
+e1RM_added    = e1RM_total − k·BW                 // shown as "+X lb 1RM" for weighted calisthenics
+relative      = e1RM_total / BW                   // what gets scored
+```
+
+Seed coefficients (tunable, cited in the in-app "How is this calculated?"):
+
+| Exercise                      | k    | Note                                                 |
+| ----------------------------- | ---- | ---------------------------------------------------- |
+| Pull-up / chin-up / muscle-up | 1.00 | convention used by most calculators                  |
+| Dip                           | 0.95 |                                                      |
+| Handstand push-up             | 0.92 |                                                      |
+| Pseudo planche push-up        | 0.75 | estimate. Depends on lean, so it can be set per user |
+| Decline push-up               | 0.70 |                                                      |
+| Pike push-up                  | 0.70 | estimate                                             |
+| Push-up                       | 0.64 | EMG/force-plate studies, ~64% BW at the top          |
+| Inverted row                  | 0.55 | at horizontal                                        |
+| Pistol squat                  | 0.80 |                                                      |
+| Dragon flag                   | 0.55 | estimate. Scored on core standards                   |
+
+**Assisted:** `assistance` = machine counterweight, or the band value (defaults: light 15 lb, medium 30 lb, heavy 50 lb, editable).
+
+## 3. Exercise score (0–100)
+
+### 3.1 Standards
+
+Each scored exercise has 5 thresholds per sex, **Beginner, Novice, Intermediate, Advanced, Elite**, expressed in one of three ways:
+
+- `ratio`: e1RM / BW at a reference bodyweight (barbell and weighted lifts, and bodyweight moves via `relative` from §2)
+- `level`: progression-level index for holds (§3.4)
+- `vdot`: running (§6)
+
+**Allometric bodyweight adjustment** (heavier people lift more in absolute terms but less per kg):
+
+```
+threshold_kg(BW) = ratio_ref · BW_ref · (BW / BW_ref)^0.67
+BW_ref = 80 kg (male), 62 kg (female)
+```
+
+**Age adjustment** (age-graded lift = lift / A(age)):
+
+```
+A(age) = 0.85 + 0.0214·(age − 16)   for 16 ≤ age < 23
+       = 1.0                        for 23 ≤ age ≤ 40
+       = max(0.6, 1 − 0.01·(age − 40)) for age > 40
+```
+
+Seed standards (male, `ratio_ref`; female = ×0.65 upper body, ×0.75 lower body until a dedicated table is written). **This table is written by us from widely published rules of thumb. Review it in Phase 5.**
+
+| Exercise           | Beg  | Nov  | Int  | Adv  | Elite |
+| ------------------ | ---- | ---- | ---- | ---- | ----- |
+| Back squat         | 0.75 | 1.00 | 1.50 | 2.00 | 2.50  |
+| Deadlift           | 1.00 | 1.25 | 1.75 | 2.25 | 2.75  |
+| Bench press        | 0.50 | 0.75 | 1.00 | 1.50 | 1.90  |
+| Overhead press     | 0.35 | 0.50 | 0.70 | 0.90 | 1.15  |
+| Barbell row        | 0.45 | 0.65 | 0.90 | 1.20 | 1.50  |
+| Pull-up (relative) | 0.80 | 1.05 | 1.25 | 1.50 | 1.80  |
+| Dip (relative)     | 0.85 | 1.10 | 1.35 | 1.65 | 2.00  |
+
+### 3.2 Score from a scalar
+
+Interpolate the age- and bodyweight-adjusted value `x` piecewise-linearly through these anchors:
+
+| Anchor | 0.5·Beg | Beg | Nov | Int | Adv | Elite | 1.15·Elite |
+| ------ | ------- | --- | --- | --- | --- | ----- | ---------- |
+| Score  | 0       | 15  | 35  | 55  | 75  | 90    | 100        |
+
+Clamp to [0, 100]. Tier = SPEC FR-RAT-05 bands. Subdivision I/II/III = the band's lower, middle or upper third.
+
+### 3.3 Exercises without their own standards
+
+They borrow a related standard through a **transfer factor** (e.g. incline bench = 0.85 × bench, dumbbell bench per hand = 0.37 × bench). Exercises with no mapping are tracked and charted but **not scored**.
+
+### 3.4 Isometric holds
+
+Each family has a ladder of level indices, for example:
+
+- Planche: lean 1, tuck 2, adv. tuck 3, straddle 4, half-lay 5, full 6
+- Front lever: tuck 1, adv. tuck 2, one-leg 3, straddle 4, half-lay 5, full 6
+- L-sit/V-sit, handstand, Copenhagen plank (short lever 1, long lever 2, long + reach 3) work the same way
+
+```
+L = level + clamp(0.5·log2(t / 10 s), −0.5, +0.5)     // a 10 s hold = level itself; 40 s = level + 0.5 (capped)
+```
+
+The standards for holds are level thresholds, e.g. planche: Beg 1.0, Nov 2.0, Int 3.0, Adv 4.0, Elite 6.0. Then score via §3.2 with `x = L`. Bodyweight and age adjustments don't apply to holds.
+
+## 4. Muscle and overall scores
+
+Each exercise has muscle weights `w ∈ {1 (primary), 0.5 (secondary), 0.25 (tertiary)}`.
+
+```
+muscleScore(m) =
+  candidates = scored exercises with w(m) ≥ 0.5, using current score (§4.1)
+  take the top 3 by w·score
+  Σ(w·score) / Σ(w)
+```
+
+- **Rated** only if there's ≥ 1 primary exercise with ≥ 2 sessions in the last 180 days. Otherwise "Unrated".
+- **Overall** = weighted mean of rated muscles. Weights: quads, glutes, hamstrings, chest, lats, upper back 1.5; delts ×3, triceps, biceps, lower back, abs 1.0; forearms, calves, obliques, adductors 0.5.
+
+### 4.1 Decay (current strength)
+
+```
+current e1RM(ex) = max over sessions in last 365 d of  e1RM_s · d(ageDays)
+d(t) = 1                                   t ≤ 28
+     = max(0.85, 1 − 0.005·(t − 28)/7)     t > 28        // −0.5%/week after 4 weeks, floor 85%
+```
+
+All-time best = max with no decay.
+
+### 4.2 Population percentile (FR-RAT-07)
+
+Linear interpolation of the score through these anchors:
+
+| Score           | 0   | 15  | 35  | 55  | 75  | 90   | 100   |
+| --------------- | --- | --- | --- | --- | --- | ---- | ----- |
+| vs **Lifters**  | 0   | 5   | 20  | 50  | 80  | 97   | 99.9  |
+| vs **Everyone** | 0   | 40  | 65  | 85  | 96  | 99.5 | 99.99 |
+
+Always labeled as estimates.
+
+## 5. Progressive overload: double progression (FR-OVL)
+
+Per exercise: range `[lo, hi]` (reps or seconds), `targetSets`, `increment`, `mode` (`load` | `level`).
+
+Defaults: barbell 6–10 reps, +5 lb · dumbbell 8–12, +5 lb/hand · machine/cable 10–15, +10 lb · weighted calisthenics 5–8, +5 lb · bodyweight reps 6–12, then next level or add weight · holds 8–15 s, then next level.
+
+**Working sets** = not flagged warm-up AND load ≥ 60% of the session's top load for that exercise.
+
+```
+last = most recent session of the exercise (working sets only)
+if every working set reached hi (and #sets ≥ targetSets):
+    mode=load  → next load = last load + increment, target lo reps
+    mode=level → next progression level, target lo (reps or seconds)
+elif any working set < lo:
+    if this also happened last session → deload: load −10% (or one level down), target hi−2
+    else → repeat same load, same targets
+else:
+    repeat load, target +1 rep (or +2 s) on each set below hi
+```
+
+- **Stall (FR-OVL-03):** best session e1RM hasn't gone up in the last 3 sessions AND over 28 days → flag it.
+- The reason string is generated from whichever branch fired.
+
+## 6. Running (v1.1)
+
+- **Best efforts:** a two-pointer sliding window over the cumulative (distance, time) record stream, interpolating linearly at the window edges. Targets: 1 km, 1 mi, 5K, 10K, 21.0975K, 42.195K.
+- **Riegel:** `T2 = T1 · (D2/D1)^1.06`, from the best effort of ≥ 3 km in the last 8 weeks.
+- **VDOT (Daniels–Gilbert):**
+  ```
+  v   = D / T  (m/min),  t = T (min)
+  VO2 = −4.60 + 0.182258·v + 0.000104·v²
+  %max= 0.8 + 0.1894393·e^(−0.012778·t) + 0.2989558·e^(−0.1932605·t)
+  VDOT= VO2 / %max
+  ```
+  Predictions = solve VDOT back for each distance (bisection). Show the Riegel and VDOT predictions side by side.
+- **Running score:** VDOT through §3.2, with standards by sex and age band (seed male 20–29: 30 / 38 / 45 / 53 / 63, age-adjusted with the same A(age)). Percentile from the anchors in §4.2.
+- **ACWR:** `acute = distance in last 7 d`, `chronic = (distance in last 28 d)/4`, ratio = acute/chronic. Needs ≥ 28 days of data. Warn > 1.3, alert > 1.5. Suggested next week = `min(chronic·1.3, lastWeek·1.10)`.

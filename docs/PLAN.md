@@ -1,0 +1,171 @@
+# The David — Build Plan
+
+How to work: **spec first, then tests, then code.** Each task names the requirement IDs it satisfies ([SPEC.md](SPEC.md)). A phase is done when its exit criteria pass. If anything changes scope or a formula, update the spec, decisions or algorithms docs _in the same PR_ as the code.
+
+## Architecture
+
+```
+Browser (everything in v1)
+ ├─ UI: Next.js App Router pages (static/client components), Tailwind, Recharts
+ ├─ Import worker: JSZip → @garmin/fitsdk → normalize → dedupe          (Web Worker)
+ ├─ Store: Dexie (IndexedDB) — raw-ish facts + user edits
+ ├─ Derive: pure calc modules (e1RM, scores, overload, running) → cached derived tables
+ └─ Backup: JSON export/import
+Vercel: static hosting only (v1). v2 adds route handlers + Postgres for Garmin sync.
+```
+
+### Folder layout
+
+```
+src/
+  app/                  # routes: / (dashboard), /import, /exercises, /exercises/[key],
+                        # /muscles/[m], /history, /workout/[id], /next, /running, /settings
+  components/marble/    # design system: Slab, TierMedallion, MarbleBg, UnitValue, Button...
+  components/bodymap/   # statue SVG (front/back) + region mapping
+  components/charts/
+  lib/import/           # unzip, fit-parse, normalize, dedupe, worker.ts
+  lib/db/               # Dexie schema, migrations, repositories
+  lib/calc/             # e1rm, effectiveLoad, standards, score, muscle, decay, overload, running, config
+  lib/catalog/          # exercises.ts, garminAliases.ts, standards.ts, progressions.ts
+  lib/units/
+tests/fixtures/fit/     # your sample FIT files (anonymized) + expected JSON
+```
+
+### Data model (Dexie, v1)
+
+| Table           | Key fields                                                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profile`       | sex, birthYear, heightM, unitPrefs{load, bodyweight, height, distance, pace, elevation}, theme, populationCompare                                     |
+| `bodyweight`    | id, date, kg, source(manual/fit)                                                                                                                      |
+| `activities`    | id (file_id key), source(fit/manual), sport, subSport, start, durationS, distanceM, avgHr, workoutName, fileHash, importBatchId                       |
+| `sets`          | id, activityId, idx, garminCategory, garminName, note, exerciseKey, level, reps, loadKg, addedKg, assistKg, durationS, isWarmup, editedByUser, ruleId |
+| `exercises`     | key, name, kind, k, muscles{}, standardsKey, transfer, family, level, range, increment, mode, custom                                                  |
+| `remapRules`    | id, priority, match{category, name, noteContains, workoutName, from, to}, target{exerciseKey, level}                                                  |
+| `runRecords`    | activityId, compressed (t, d, hr, alt) stream, used for best efforts                                                                                  |
+| `derived_*`     | cache tables (sessionE1RM, exerciseScore, muscleScore, prs, runBest), rebuilt incrementally                                                           |
+| `importBatches` | id, at, counts, unmappedNames                                                                                                                         |
+
+---
+
+## Phase 0: Spike and scaffold (≈2–3 days)
+
+Goal: settle the open items with **your real files** before building on assumptions.
+
+| #   | Task                                                                                                                                                                 | Covers   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 0.1 | Scaffold Next.js + TS + Tailwind + Vitest + Playwright + ESLint/Prettier. `git init`. Vercel project with preview deploys.                                           | NFR-05   |
+| 0.2 | Script `scripts/inspect-fit.ts`: dump all message types and fields from FIT files to JSON.                                                                           | —        |
+| 0.3 | Run it on ~10 of your files: a normal strength day, one with stand-ins + notes, one you **edited in Connect afterwards**, a weighted pull-up day, a hold day, a run. | O-1, O-2 |
+| 0.4 | Record findings in `docs/FIT-FINDINGS.md` (which fields exist, notes, set types, warm-ups, weight units, edited data). Update DECISIONS with O-1/O-2 resolutions.    | O-1, O-2 |
+| 0.5 | Confirm stand-in names on your watch, fill in SPEC §5.3.                                                                                                             | O-3      |
+| 0.6 | Synthetic FIT fixtures built with the SDK encoder (real files stay in gitignored `samples/`).                                                                        | NFR-03   |
+
+**Exit:** O-1..O-3 resolved, fixtures committed, an empty app deployed to a Vercel preview URL.
+
+## Phase 1: Marble design system and app shell (≈3 days)
+
+| #   | Task                                                                                                               | Covers    |
+| --- | ------------------------------------------------------------------------------------------------------------------ | --------- |
+| 1.1 | Tokens (Carrara / Nero Marquina), fonts (Cormorant Garamond, Inter), theme toggle.                                 | §11       |
+| 1.2 | Procedural marble background (SVG turbulence, cached), `Slab` card, buttons, gold accents.                         | §11       |
+| 1.3 | `UnitValue` component (stores SI, displays per unit prefs, click to flip unit) + unit utils with round-trip tests. | FR-PRO-03 |
+| 1.4 | `TierMedallion` (7 tiers × I/II/III, texture + label, not color only).                                             | FR-RAT-05 |
+| 1.5 | Statue body map v0: original contrapposto SVG, front and back, 17 named regions, keyboard focusable.               | FR-RAT-06 |
+| 1.6 | App shell, navigation, empty states ("Your statue starts here"), privacy note.                                     | NFR-01    |
+
+**Exit:** a style page (`/styleguide`) shows every component in both themes. Contrast checks pass AA.
+
+## Phase 2: Import pipeline (≈4–5 days)
+
+| #   | Task                                                                               | Covers            |
+| --- | ---------------------------------------------------------------------------------- | ----------------- |
+| 2.1 | Dexie schema v1 + migration harness + repositories.                                | NFR-04            |
+| 2.2 | Worker: unzip (incl. nested), detect FIT files, progress events, cancel.           | FR-IMP-01/02      |
+| 2.3 | FIT → normalized Activity/Sets/RunRecords (golden tests against Phase 0 fixtures). | FR-IMP-03         |
+| 2.4 | De-duplication + edit preservation.                                                | FR-IMP-04/05      |
+| 2.5 | Import page with chisel-strike progress + import report incl. unmapped names.      | FR-IMP-06         |
+| 2.6 | Backup export/import/delete-all; `storage.persist()`; post-import backup nudge.    | FR-IMP-08, NFR-04 |
+
+**Exit:** importing your full history works twice with 0 duplicates. The report lists unmapped exercises. A Playwright test uploads a fixture zip.
+
+## Phase 3: Profile, catalog, remap, manual logging (≈4 days)
+
+| #   | Task                                                                                                                      | Covers              |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| 3.1 | Profile + bodyweight log + chart + nearest/interpolated lookup.                                                           | FR-PRO-01/02        |
+| 3.2 | Exercise catalog seed: every exercise you've done + common lifts, muscle weights, k, Garmin aliases, progression ladders. | FR-EX-01            |
+| 3.3 | Remap rules engine (priority, note/date matching, retroactive re-derive, preview count) + UI.                             | FR-EX-03            |
+| 3.4 | Custom exercise editor (muscles picked on the body map).                                                                  | FR-EX-02            |
+| 3.5 | Set editor on workout detail; manual workout logger.                                                                      | FR-IMP-07, FR-EX-04 |
+
+**Exit:** all your stand-ins (pseudo planche push-ups, planche, front lever levels, Copenhagen, dragon flag) show up as the right exercises in your history.
+
+## Phase 4: e1RM and progress charts (≈4 days)
+
+| #   | Task                                                                                                                             | Covers       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 4.1 | `calc/e1rm`, `calc/effectiveLoad`, holds index, with unit tests (table-driven, incl. edge reps 1, 10, 11, 20, 25, assisted).     | FR-STR-01    |
+| 4.2 | Derived cache + incremental recompute after import/edit/rule change.                                                             | NFR-02       |
+| 4.3 | Exercise page: e1RM trend, top set, volume, reps at BW, hold-time-by-level, PR markers, range selector. Use the `dataviz` skill. | FR-STR-02    |
+| 4.4 | History: calendar heatmap, workout list, workout detail with e1RM per set + PR badges.                                           | FR-STR-03    |
+| 4.5 | PR detection + timeline. Weekly hard sets per muscle chart.                                                                      | FR-STR-04/05 |
+
+**Exit:** your weighted pull-up e1RM chart matches a hand calculation on 3 sessions. Dashboard loads in < 1 s with your full history.
+
+## Phase 5: Ratings, body map, population (≈5 days)
+
+| #   | Task                                                                                                                                         | Covers            |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| 5.1 | Write the standards table (`catalog/standards.ts`) for all scored exercises, both sexes + hold ladders. Review the seeds in ALGORITHMS §3.1. | FR-RAT-01, D-07   |
+| 5.2 | `calc/score`, allometric + age adjustment, transfer factors, decay.                                                                          | FR-RAT-01/04      |
+| 5.3 | Muscle + overall aggregation, unrated rules.                                                                                                 | FR-RAT-02/03      |
+| 5.4 | Body map wired to scores: tier marble finishes per region, hover card, muscle detail page.                                                   | FR-RAT-06         |
+| 5.5 | Dashboard: statue hero, overall tier, strongest/weakest muscles, recent PRs.                                                                 | —                 |
+| 5.6 | Population toggle (Lifters / Everyone) with estimate labels + method popovers.                                                               | FR-RAT-07, NFR-07 |
+
+**Exit:** every muscle you train has a tier. "How is this calculated?" reproduces each number from its inputs. A sanity review with you: do the tiers _feel_ right? Tune config if not.
+
+## Phase 6: Progressive overload (≈3 days)
+
+| #   | Task                                                                                                             | Covers    |
+| --- | ---------------------------------------------------------------------------------------------------------------- | --------- |
+| 6.1 | `calc/overload` (double progression, warm-up filter, deload, levels/holds), table-driven tests for every branch. | FR-OVL-01 |
+| 6.2 | Per-exercise settings UI (range, sets, increment, mode).                                                         | FR-OVL-02 |
+| 6.3 | Stall detection + suggestions.                                                                                   | FR-OVL-03 |
+| 6.4 | "Next workout" page from a past workout / Garmin workout name, print-friendly.                                   | FR-OVL-04 |
+
+**Exit:** for your last 5 workouts the targets match what you'd do by hand.
+
+## 🚀 v1 release (≈1 day)
+
+Production deploy on Vercel, Lighthouse check, a11y pass (`design:accessibility-review`), README with privacy statement, backup reminder. Tag `v1.0.0`.
+
+## Phase 7: Running, v1.1 (≈4 days)
+
+| #   | Task                                                                   | Covers    |
+| --- | ---------------------------------------------------------------------- | --------- |
+| 7.1 | Run summaries + trends (weekly/monthly distance, pace, HR, elevation). | FR-RUN-01 |
+| 7.2 | Best efforts sliding window + PB table.                                | FR-RUN-02 |
+| 7.3 | Riegel + VDOT predictions.                                             | FR-RUN-03 |
+| 7.4 | Running score/tier + percentile; runner medallion on dashboard.        | FR-RUN-04 |
+| 7.5 | ACWR warnings + next-week suggestion.                                  | FR-RUN-05 |
+
+## Phase 8: Garmin sync, v2 (gated)
+
+8.0 Apply to the Garmin Connect Developer Program **now** (approval takes weeks; you need the Vercel URL + privacy policy from v1). Build only if approved: accounts (magic link), Garmin OAuth, webhook → temp Postgres → browser pulls into the same import pipeline → server deletes its copy. (FR-SYNC-01/02, D-04/D-05)
+
+---
+
+## Risks
+
+| Risk                                                | Impact                | Mitigation                                                                   |
+| --------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------- |
+| Connect-side edits aren't in the original FIT (O-2) | wrong reps/weights    | Phase 0 check. Set editor (FR-IMP-07). Look into the full-export JSON        |
+| Notes not in the activity FIT (O-1)                 | remap can't use notes | Rules also match on exercise + date range + workout name                     |
+| Standards feel off                                  | ratings not trusted   | Everything lives in config. Tuning session in Phase 5. Transparency popovers |
+| IndexedDB cleared by the browser                    | data loss             | `storage.persist()`, backup nudges, re-import is idempotent                  |
+| Garmin rejects the API application                  | no auto-sync          | Upload stays the main path. Re-uploads are safe                              |
+
+## Totals
+
+Phases 0–6 + release ≈ **5–6 weeks** part-time for v1. Running is +1 week.
