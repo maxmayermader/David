@@ -136,3 +136,61 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Chisel-strike progress animation (import page). Static under prefers-reduced-motion (rule above). */
+@keyframes chisel-strike {
+  0%,
+  55%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  70% {
+    transform: translate(7px, 5px) rotate(-2deg);
+  }
+  78% {
+    transform: translate(6px, 4px) rotate(-1deg);
+  }
+}
+@keyframes chip-fly {
+  0%,
+  68% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+  }
+}
+@keyframes dust {
+  0%,
+  68% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  74% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.chisel-tool {
+  animation: chisel-strike 0.9s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+  transform-origin: 40px 40px;
+  transform-box: view-box;
+}
+.chisel-chip {
+  animation: chip-fly 0.9s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.chisel-dust {
+  animation: dust 0.9s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}

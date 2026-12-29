@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@garmin/fitsdk": "^21.223.0",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
     "jszip": "^3.10.2",
     "next": "16.5.3",
     "react": "19.3.1",
@@ -30,6 +32,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "fake-indexeddb": "^6.2.9",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",

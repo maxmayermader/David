@@ -81,6 +81,13 @@ Goal: settle the open items with **your real files** before building on assumpti
 
 ## Phase 2: Import pipeline (≈4–5 days)
 
+> **Status 2026-12-29: done.** Exit criteria met: your 4 sample files import in the browser (3 activities: the stripped Pull copy is recognised as a duplicate), a second import adds 0, and the report lists the Garmin exercises found. Playwright (`pnpm test:e2e`) uploads a generated zip and checks report + dedupe. Notes:
+>
+> - The worker writes to IndexedDB itself; the page follows along live (`dexie-react-hooks`). Stop takes effect between files.
+> - Exercise mapping isn't there yet, so the report shows "Garmin exercises found" rather than "unmapped" (Phase 3).
+> - JSZip loads one zip at a time into memory. Fine for exports up to a couple of GB on a laptop; streaming unzip is a later option if needed.
+> - The golden test `src/lib/import/samples.golden.test.ts` runs against `samples/` locally and is skipped elsewhere.
+
 | #   | Task                                                                               | Covers            |
 | --- | ---------------------------------------------------------------------------------- | ----------------- |
 | 2.1 | Dexie schema v1 + migration harness + repositories.                                | NFR-04            |
