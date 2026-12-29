@@ -1,7 +1,7 @@
 "use client";
 // The statue body map (SPEC FR-RAT-06): front and back views, each muscle rendered in its tier's marble finish.
 // Keyboard: Tab through muscles, Enter/Space selects. Tiers are never colour-only: the caption names tier + score.
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { tierFor, tierLabel } from "@/lib/calc/tiers";
 import { MUSCLE_NAME, type MuscleId } from "@/lib/muscles";
 import {
@@ -31,9 +31,12 @@ export function BodyMap({
   views = ["front", "back"],
   selected,
   onSelect,
+  caption,
   className = "",
 }: {
   scores: MuscleScores;
+  /** Replaces the rating caption, e.g. in the exercise editor. */
+  caption?: (muscle: MuscleId | null) => ReactNode;
   views?: View[];
   selected?: MuscleId | null;
   onSelect?: (m: MuscleId) => void;
@@ -62,7 +65,9 @@ export function BodyMap({
         aria-live="polite"
         className="flex min-h-14 items-center justify-center text-center"
       >
-        {shown ? (
+        {caption ? (
+          caption(shown)
+        ) : shown ? (
           <span className="flex items-center gap-3">
             <span className="font-serif text-xl font-semibold">
               {MUSCLE_NAME[shown]}

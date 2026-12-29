@@ -4,9 +4,11 @@ import Dexie, { type EntityTable } from "dexie";
 import type {
   Activity,
   BodyweightEntry,
+  CustomExercise,
   ExerciseSet,
   ImportReport,
   MetaEntry,
+  RemapRule,
   RunStream,
 } from "./types";
 
@@ -28,6 +30,14 @@ export const SCHEMA: Array<{
       meta: "key",
     },
   },
+  {
+    // Phase 3: remap rules and custom exercises (FR-EX-02/03).
+    version: 2,
+    stores: {
+      rules: "id, priority",
+      customExercises: "key",
+    },
+  },
 ];
 
 export type DavidDb = Dexie & {
@@ -37,6 +47,8 @@ export type DavidDb = Dexie & {
   runStreams: EntityTable<RunStream, "activityId">;
   importBatches: EntityTable<ImportReport, "batchId">;
   meta: EntityTable<MetaEntry, "key">;
+  rules: EntityTable<RemapRule, "id">;
+  customExercises: EntityTable<CustomExercise, "key">;
 };
 
 export function openDb(

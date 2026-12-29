@@ -1,4 +1,5 @@
 // Stored records (docs/PLAN.md "Data model"). All quantities are SI: kg, m, s.
+import type { ExerciseDef } from "@/lib/exercises/types";
 
 export type ActivityKind = "strength" | "run" | "other";
 
@@ -23,6 +24,8 @@ export interface Activity {
   calories?: number;
   ascentM?: number;
   workoutName?: string;
+  /** Your notes (manual workouts). */
+  notes?: string;
   /** The FIT carried the Connect workout (steps + notes). Re-encoded copies don't (FIT-FINDINGS 13). */
   hasWorkoutSteps: boolean;
   device?: string;
@@ -57,6 +60,8 @@ export interface ExerciseSet {
   reps?: number;
   /** Load in kg as entered (added weight for calisthenics; 0 = bodyweight only). */
   loadKg?: number;
+  /** Assistance in kg (band or machine counterweight) for assisted exercises (ALGORITHMS §2). */
+  assistKg?: number;
   durationS?: number;
   restAfterS?: number;
   plannedReps?: number;
@@ -70,6 +75,11 @@ export interface ExerciseSet {
   ruleId?: string;
   /** Changed by you in the app: imports never overwrite it (FR-IMP-05). */
   editedByUser?: boolean;
+  /** The values as imported, kept on your first edit so "Undo my changes" can restore them. */
+  original?: Pick<
+    ExerciseSet,
+    "mode" | "reps" | "loadKg" | "assistKg" | "durationS" | "flags" | "isWarmup"
+  >;
 }
 
 export interface BodyweightEntry {
@@ -108,8 +118,12 @@ export interface ImportReport {
     key: string;
     category: string;
     name?: string;
+    /** What it was mapped to (Phase 3); undefined = unmapped. */
+    exerciseKey?: string;
     sets: number;
   }>;
+  /** Active sets with no exercise after aliases and rules. */
+  unmappedSets?: number;
   probablySkippedSets: number;
   noRepsSets: number;
   /** Strength activities without workout steps (notes can't be read from these). */
@@ -119,4 +133,40 @@ export interface ImportReport {
 export interface MetaEntry {
   key: string;
   value: unknown;
+}
+
+/** A remap rule (SPEC FR-EX-03): Garmin data matching `match` becomes `target`. */
+export interface RemapRule {
+  id: string;
+  /** Higher wins. */
+  priority: number;
+  enabled: boolean;
+  /** Seeded by the app (stand-ins from SPEC §5.3). You can still edit, disable or delete it. */
+  builtIn?: boolean;
+  match: {
+    category?: string;
+    /** Exact Garmin name. `null` = only sets with no name (category-only). */
+    name?: string | null;
+    /** Case-, accent- and emoji-insensitive, matched against the step note and step name. */
+    noteContains?: string;
+    workoutNameContains?: string;
+    /** Local dates, inclusive. */
+    from?: string;
+    to?: string;
+  };
+  target: {
+    exerciseKey: string;
+    /** Fixed level; when omitted the level is read from the note, else the exercise default. */
+    level?: string;
+  };
+  createdAt: string;
+}
+
+/** Your own exercise (FR-EX-02), same shape as the built-in catalog. */
+export type CustomExercise = ExerciseDef & { custom: true };
+
+export interface Profile {
+  sex?: "male" | "female";
+  birthYear?: number;
+  heightM?: number;
 }

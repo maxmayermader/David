@@ -57,13 +57,11 @@ test("the library survives a reload and appears in settings", async ({
   page,
 }) => {
   await page.goto("/import");
-  await page
-    .getByTestId("import-input")
-    .setInputFiles({
-      name: "garmin.zip",
-      mimeType: "application/zip",
-      buffer: await fixtureZip(),
-    });
+  await page.getByTestId("import-input").setInputFiles({
+    name: "garmin.zip",
+    mimeType: "application/zip",
+    buffer: await fixtureZip(),
+  });
   await expect(page.getByTestId("import-report")).toBeVisible();
   await page.goto("/settings");
   await expect(page.getByTestId("library-summary")).toContainText(

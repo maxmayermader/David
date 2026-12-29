@@ -82,6 +82,35 @@ describe.skipIf(!ready)("real samples (local only)", () => {
       expect((await db.runStreams.get(run.id))?.d.length).toBeGreaterThan(2000);
     }
 
+    // Phase 3 exit: your stand-ins land on the right exercises.
+    const planche = pushSets.filter((s) => s.note === "Planche lean");
+    expect(planche.map((s) => [s.exerciseKey, s.level])).toEqual([
+      ["planche_hold", "lean"],
+      ["planche_hold", "lean"],
+      ["planche_hold", "lean"],
+    ]);
+    expect(
+      pullSets
+        .filter((s) => s.note === "Dragon Flags🐉")
+        .every((s) => s.exerciseKey === "dragon_flag"),
+    ).toBe(true);
+    expect(
+      pullSets
+        .filter((s) => s.garminName === "modifiedFrontLever")
+        .every((s) => s.exerciseKey === "front_lever"),
+    ).toBe(true);
+    expect(
+      pullSets
+        .filter((s) => s.garminName === "weightedPullUp")
+        .every((s) => s.exerciseKey === "pull_up"),
+    ).toBe(true);
+    expect(
+      pushSets
+        .filter((s) => s.garminName === "weightedRingDip")
+        .every((s) => s.exerciseKey === "ring_dip"),
+    ).toBe(true);
+    expect(r.unmappedSets).toBe(0);
+
     expect(r.added + r.merged + r.duplicates).toBe(files.length);
     db.close();
   });

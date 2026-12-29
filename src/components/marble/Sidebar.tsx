@@ -11,6 +11,7 @@ import {
   IconLock,
   IconMoon,
   IconRun,
+  IconScale,
   IconSettings,
   IconSun,
 } from "./icons";
@@ -18,6 +19,7 @@ import {
 const NAV = [
   { href: "/", label: "Statue", Icon: IconColumn },
   { href: "/import", label: "Import", Icon: IconImport },
+  { href: "/body", label: "Body", Icon: IconScale },
   { href: "/history", label: "History", Icon: IconCalendar },
   { href: "/exercises", label: "Exercises", Icon: IconDumbbell },
   { href: "/next", label: "Next workout", Icon: IconChisel },

@@ -101,6 +101,13 @@ Goal: settle the open items with **your real files** before building on assumpti
 
 ## Phase 3: Profile, catalog, remap, manual logging (≈4 days)
 
+> **Status 2026-12-29: done.** Exit criterion met on your real files (golden test + browser): "Planche lean" → Planche at lean, "Dragon Flags🐉" → Dragon flag, Modified Front Lever → Front lever (tuck unless a note says otherwise), plus pull-ups, ring dips and the rest map automatically; 0 unmapped sets. Pseudo planche push-ups and Copenhagen planks are covered by note and stand-in rules but don't appear in the samples yet. Notes:
+>
+> - Dexie schema v2 adds `rules` and `customExercises`; the profile lives in `meta`. Backups include both new tables.
+> - Built-in rules read your notes, not just stand-ins (D-20). Libraries imported in Phase 2 are re-mapped once on load (D-22).
+> - New pages: Body (profile + bodyweight chart), Exercises (needs mapping, catalog, rules with live preview, custom exercises on the body map), History (list, workout detail with set editor, manual logger). Workout pages use `?id=` (D-23).
+> - Playwright `e2e/exercises.spec.ts` covers mapping a category-only exercise with a rule, editing a set and logging a workout.
+
 | #   | Task                                                                                                                      | Covers              |
 | --- | ------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | 3.1 | Profile + bodyweight log + chart + nearest/interpolated lookup.                                                           | FR-PRO-01/02        |

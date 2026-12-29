@@ -57,11 +57,17 @@ describe("runImport", () => {
     });
     expect(r.byKind).toEqual({ strength: 1, run: 1, other: 0 });
     expect(r.dateRange).toEqual({ from: "2026-12-01", to: "2026-12-24" });
-    expect(r.garminExercises.map((e) => e.key)).toEqual([
-      "pullUp/weightedPullUp",
-      "core/modifiedFrontLever",
-      "core/kneelingAbWheel",
+    // Mapped through catalog aliases and the built-in "dragon flag" note rule (FR-EX-01, FR-EX-03).
+    expect(r.garminExercises.map((e) => [e.key, e.sets])).toEqual([
+      ["pullUp/weightedPullUp>pull_up", 2],
+      ["core/modifiedFrontLever>front_lever", 1],
+      ["core/kneelingAbWheel>dragon_flag", 1],
     ]);
+    expect(r.unmappedSets).toBe(0);
+    const fl = (await db.sets.toArray()).find(
+      (s) => s.exerciseKey === "front_lever",
+    );
+    expect(fl?.level).toBe("tuck");
     expect(r.probablySkippedSets).toBe(1);
     expect(r.noRepsSets).toBe(1);
     expect(progress.at(-1)).toBe(2);

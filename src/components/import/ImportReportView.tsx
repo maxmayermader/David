@@ -1,5 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
+import { useExercises } from "@/components/exercises/useLibrary";
 import { Button, SectionLabel } from "@/components/marble/primitives";
 import type { ImportReport } from "@/lib/db/types";
 import { formatRange, plural } from "@/lib/format";
@@ -38,6 +40,7 @@ export function ImportReportView({
   onAgain: () => void;
 }) {
   const [backingUp, setBackingUp] = useState(false);
+  const library = useExercises();
   const changed = report.added + report.merged;
   const headline = report.cancelled
     ? "Import stopped"
@@ -138,23 +141,48 @@ export function ImportReportView({
         <div>
           <SectionLabel className="mb-1">Garmin exercises found</SectionLabel>
           <p className="text-muted mb-3 text-sm">
-            Matching these to The David&apos;s exercises (and your stand-ins
-            like Dragon Flags) comes in the next phase.
+            {report.unmappedSets ? (
+              <>
+                {plural(report.unmappedSets, "set")} didn&apos;t match an
+                exercise.{" "}
+                <Link href="/exercises" className="text-accent-text underline">
+                  Map them on the Exercises page
+                </Link>
+                ; it applies to every workout.
+              </>
+            ) : (
+              "Each one is matched to an exercise, including your stand-ins and noted exercises."
+            )}
           </p>
-          <table className="w-full max-w-xl text-sm">
+          <table className="w-full max-w-2xl text-sm">
             <thead>
               <tr className="border-vein text-muted border-b text-left">
-                <th className="py-1.5 font-normal">Exercise on Garmin</th>
+                <th className="py-1.5 font-normal">On Garmin</th>
+                <th className="py-1.5 font-normal">Counts as</th>
                 <th className="py-1.5 text-right font-normal">Sets</th>
               </tr>
             </thead>
             <tbody>
-              {report.garminExercises.map((e) => (
-                <tr key={e.key} className="border-vein/60 border-b">
-                  <td className="py-1.5">{garminLabel(e.category, e.name)}</td>
-                  <td className="py-1.5 text-right tabular-nums">{e.sets}</td>
-                </tr>
-              ))}
+              {report.garminExercises.map((e) => {
+                const ex = e.exerciseKey
+                  ? library?.byKey.get(e.exerciseKey)
+                  : undefined;
+                return (
+                  <tr key={e.key} className="border-vein/60 border-b">
+                    <td className="py-1.5">
+                      {garminLabel(e.category, e.name)}
+                    </td>
+                    <td
+                      className={`py-1.5 ${e.exerciseKey ? "" : "text-negative"}`}
+                    >
+                      {e.exerciseKey
+                        ? (ex?.name ?? e.exerciseKey)
+                        : "Needs mapping"}
+                    </td>
+                    <td className="py-1.5 text-right tabular-nums">{e.sets}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

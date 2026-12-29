@@ -43,8 +43,15 @@ Seed coefficients (tunable, cited in the in-app "How is this calculated?"):
 | Inverted row                  | 0.55 | at horizontal                                        |
 | Pistol squat                  | 0.80 |                                                      |
 | Dragon flag                   | 0.55 | estimate. Scored on core standards                   |
+| Ab wheel rollout              | 0.50 | estimate                                             |
+| Back extension                | 0.50 | estimate                                             |
+| Hanging leg raise             | 0.40 | estimate                                             |
+| Hanging knee raise            | 0.30 | estimate                                             |
+| Hollow rock                   | 0.30 | estimate                                             |
 
 **Assisted:** `assistance` = machine counterweight, or the band value (defaults: light 15 lb, medium 30 lb, heavy 50 lb, editable).
+
+**Bodyweight on a date** (FR-PRO-02): one value per day (manual beats watch; same-source readings averaged), linear interpolation by calendar day between the nearest entries, flat before the first and after the last. `src/lib/calc/bodyweight.ts`.
 
 ## 3. Exercise score (0–100)
 

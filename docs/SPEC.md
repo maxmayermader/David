@@ -80,7 +80,7 @@
 
 **FR-IMP-06 Import report.** After an import, show: activities added/skipped/failed, date range, strength vs run counts, a list of **Garmin exercise names not yet mapped** (with counts) linking to the remap screen, sets flagged _probably skipped_ or _needs reps_, and which workouts carry no steps/notes.
 
-**FR-IMP-07 Set editor.** For any strength activity you can edit reps, weight, duration and exercise, add or delete sets, and mark a set as warm-up. Edited sets are flagged and kept as-is on re-import. (Critical if O-2 is confirmed.)
+**FR-IMP-07 Set editor.** For any strength activity you can edit reps, weight (or assistance), duration, exercise and level, add or delete sets, mark a set as warm-up, and count a set the watch flagged as pressed through. Edited sets are flagged and kept as-is on re-import and by rules. The imported values are kept on the first edit so "Undo my changes" can restore them. (Critical if O-2 is confirmed.)
 
 **FR-IMP-08 Backup.** Export all data as versioned JSON (`thedavid-backup-v1.json`). Import merges with de-duplication. There is a "Delete all my data" button that asks for confirmation.
 
@@ -91,12 +91,15 @@
 **FR-EX-01 Catalog.** The app ships a catalog of exercises. Each has: key, display name, kind (`weighted` | `bodyweight` | `hold` | `assisted`), bodyweight coefficient (if any), muscle weights, standards key, progression family + level (calisthenics), default rep/time range, default load increment, and Garmin aliases (category + name pairs that map to it automatically).
 
 - AC: all Garmin exercises you've used (from the Phase 0 sample) map automatically or show up in the unmapped list.
+- Implemented in `src/lib/exercises/catalog.ts`; every alias is checked against the FIT SDK's exercise names in a test. An alias can imply a level (Garmin V-sit → L-sit ladder at V-sit). A set resolves in this order: your hand edit → remap rules by priority → catalog aliases (your custom exercises' aliases win) → unmapped. Unmapped sets are listed on the Exercises page under "Needs mapping" and counted in the import report.
 
 **FR-EX-02 Custom exercises.** You can add your own exercise with the same fields (muscle weights picked from a body map).
 
 **FR-EX-03 Remap rules.** A rule = match {Garmin category/name, optional note keyword, optional workout name, optional date range} → target exercise key (+ optional progression level). Rules have priority and apply retroactively to all matching sets. You see a preview ("affects 142 sets in 38 workouts") before saving.
 
 - AC: changing or deleting a rule re-derives the affected sets. Sets you edited by hand win over rules.
+- Note matching ignores case, accents, punctuation and emoji and matches whole words (a trailing plural is allowed: "dragon flag" matches "Dragon Flags🐉"). When the target has a ladder and the rule fixes no level, the level comes from the note (`lvl:straddle`, or level words such as lean / tuck / adv tuck / straddle / full), else the exercise default. A rule can also match "category only" sets (no Garmin exercise name).
+- Built-in rules (D-20) are seeded once per library; deleting one is permanent for that library.
 
 **FR-EX-04 Manual logger.** Log a workout that isn't on the watch: date, exercises, sets of reps × load / hold seconds / assistance, notes.
 
@@ -122,6 +125,7 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 **FR-PRO-02 Bodyweight log.** Dated entries (manual, plus any `user_profile`/weight data found in imports). The weight used for a workout = the nearest entry by date, interpolating between entries. Shown as a chart.
 
 - AC: with no entries, the app asks for a current weight before computing ratings.
+- Several entries on one day: a manual entry beats watch readings; readings of the same source are averaged. Before the first entry the first value holds; after the last, the last value holds. Lives on the Body page with the profile.
 
 **FR-PRO-03 Units (D-14).** Defaults: lb, lb, ft-in, mi, min/mi, ft. Each measurement type is set on its own in Settings, and every displayed value has an inline toggle (click the unit to flip it). Storage is SI. Logged loads display to 0.5 lb / 0.25 kg (what you actually entered, see FIT-FINDINGS 3). Recommended loads round to plate increments (2.5 lb / 1.25 kg).
 

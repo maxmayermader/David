@@ -76,3 +76,10 @@ export const IconLock = (p: P) => (
     <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
   </svg>
 );
+/** Bathroom scale: body data. */
+export const IconScale = (p: P) => (
+  <svg {...base} {...p}>
+    <rect x="3" y="3" width="14" height="14" rx="3" />
+    <path d="M7 7.5a4 4 0 0 1 6 0M10 7.5l1.2-1.7" />
+  </svg>
+);

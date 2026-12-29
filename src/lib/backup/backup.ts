@@ -1,11 +1,14 @@
 // Backups (SPEC FR-IMP-08, D-06): versioned JSON export/import (merge) and delete-all.
 import { CURRENT_VERSION, type DavidDb } from "@/lib/db/db";
+import { rederive } from "@/lib/exercises/remap";
 import type {
   Activity,
   BodyweightEntry,
+  CustomExercise,
   ExerciseSet,
   ImportReport,
   MetaEntry,
+  RemapRule,
   RunStream,
 } from "@/lib/db/types";
 
@@ -32,6 +35,9 @@ export interface Backup {
     runStreams: EncodedStream[];
     importBatches: ImportReport[];
     meta: MetaEntry[];
+    /** Added in schema v2 (Phase 3); absent in older backups. */
+    rules?: RemapRule[];
+    customExercises?: CustomExercise[];
   };
 }
 
@@ -74,6 +80,8 @@ export async function exportBackup(
       })),
       importBatches: await db.importBatches.toArray(),
       meta: await db.meta.toArray(),
+      rules: await db.rules.toArray(),
+      customExercises: await db.customExercises.toArray(),
     },
   };
 }
@@ -114,6 +122,8 @@ export async function restoreBackup(
       db.runStreams,
       db.importBatches,
       db.meta,
+      db.rules,
+      db.customExercises,
     ],
     async () => {
       const haveActs = new Set(
@@ -167,6 +177,12 @@ export async function restoreBackup(
         (x) => x.batchId,
       );
       await putMissing<MetaEntry>(db.meta, b.data.meta, (x) => x.key);
+      await putMissing<RemapRule>(db.rules, b.data.rules ?? [], (x) => x.id);
+      await putMissing<CustomExercise>(
+        db.customExercises,
+        b.data.customExercises ?? [],
+        (x) => x.key,
+      );
       const streams: RunStream[] = b.data.runStreams.map((e) => ({
         activityId: e.activityId,
         t: decF32(e.t),
@@ -177,6 +193,8 @@ export async function restoreBackup(
       await putMissing<RunStream>(db.runStreams, streams, (x) => x.activityId);
     },
   );
+  // Restored rules may change how other sets map.
+  await rederive(db);
   return r;
 }
 

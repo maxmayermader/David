@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
+import { LibraryUpkeep } from "@/components/LibraryUpkeep";
 import { Sidebar } from "@/components/marble/Sidebar";
 import { THEME_SCRIPT } from "@/lib/prefs/theme-script";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="marble-bg flex min-h-full">
         <Sidebar />
+        <LibraryUpkeep />
         <main className="min-w-0 flex-1 px-6 py-8 lg:px-12 lg:py-10">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
