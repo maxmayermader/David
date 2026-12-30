@@ -167,6 +167,26 @@ Goal: settle the open items with **your real files** before building on assumpti
 
 **Exit:** for your last 5 workouts the targets match what you'd do by hand.
 
+> **Status 2026-12-29: built; your review is open.** Every branch has a table test (`calc/overload.test.ts`); `e2e/overload.spec.ts` covers targets and settings. Your library has 2 strength workouts, so the 5-workout check waits for more imports. Notes:
+>
+> - `/next` builds a printable plan from any past workout; exercise pages show the next-session target, stall advice and settings. Settings are stored in `meta`, so backups carry them.
+
+## Phase 6.5: Demo, owner access, API keys (≈4 days)
+
+| #     | Task                                                                           | Covers             |
+| ----- | ------------------------------------------------------------------------------ | ------------------ |
+| 6.5.1 | Spike with the owner's key: endpoints, set data, CORS, terms. Stop if no sets. | DEMO-AND-ACCESS §6 |
+| 6.5.2 | Synthetic demo library, separate database, banner.                             | FR-DEMO            |
+| 6.5.3 | Owner password, session cookie, rate limit.                                    | FR-AUTH-01..05     |
+| 6.5.4 | Owner sync through the import pipeline.                                        | FR-AUTH-06/07      |
+| 6.5.5 | Other users' keys, per the answer to O-4.                                      | FR-KEY             |
+
+**Exit:** a logged-out visitor can explore the demo and can't reach any owner route; the password shows your own stats.
+
+> **Status 2026-12-29: built.** Demo, owner password and sync work; on a local production server a sync imported all 43 activities. Weigh-ins from Garmin Connect sync too (tested against sample responses, not yet through a full sync). Still open: deploying, and O-4 (other users' keys, self-host only for now).
+>
+> **6.5.1 done 2026-12-29:** the key downloads original FIT files with full set data, so sync can go ahead. Browser calls are blocked, so it must run server-side (DEMO-AND-ACCESS §6).
+
 ## 🚀 v1 release (≈1 day)
 
 Production deploy on Vercel, Lighthouse check, a11y pass (`design:accessibility-review`), README with privacy statement, backup reminder. Tag `v1.0.0`.
@@ -180,6 +200,8 @@ Production deploy on Vercel, Lighthouse check, a11y pass (`design:accessibility-
 | 7.3 | Riegel + VDOT predictions.                                             | FR-RUN-03 |
 | 7.4 | Running score/tier + percentile; runner medallion on dashboard.        | FR-RUN-04 |
 | 7.5 | ACWR warnings + next-week suggestion.                                  | FR-RUN-05 |
+
+> **Status 2026-12-29: built**, with an end-to-end check on the demo (`e2e/running.spec.ts`). The female VDOT standards are our estimates and need a sanity review.
 
 ## Phase 8: Garmin sync, v2 (gated)
 

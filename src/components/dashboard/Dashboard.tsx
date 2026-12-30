@@ -23,6 +23,8 @@ import {
   type Range,
 } from "@/components/charts/Chart";
 import { PrBadge, prText } from "@/components/exercises/PrBadge";
+import { DemoButton } from "@/components/library/DemoButton";
+import { RunMedallion } from "@/components/running/RunRating";
 import { StatueHero } from "@/components/ratings/StatueHero";
 import { EmptyState } from "@/components/marble/EmptyState";
 import { todayLocal } from "@/components/marble/fields";
@@ -98,9 +100,12 @@ export function Dashboard() {
       <EmptyState
         title="Your statue starts here"
         action={
-          <ButtonLink href="/import" variant="primary">
-            Bring the marble
-          </ButtonLink>
+          <div className="flex flex-wrap justify-center gap-3">
+            <ButtonLink href="/import" variant="primary">
+              Bring the marble
+            </ButtonLink>
+            <DemoButton />
+          </div>
         }
       >
         <p>
@@ -149,6 +154,7 @@ export function Dashboard() {
   return (
     <div className="flex flex-col gap-6">
       <StatueHero />
+      <RunMedallion />
       <div
         className="grid grid-cols-2 gap-3 lg:grid-cols-4"
         data-testid="dashboard-tiles"
@@ -357,7 +363,7 @@ export function Dashboard() {
                       "–"
                     )}
                   </td>
-                  <td className="text-muted py-1.5 text-right">
+                  <td className="text-muted py-1.5 pl-3 text-right whitespace-nowrap">
                     {formatDay(last.date, { month: "short", day: "numeric" })}
                   </td>
                 </tr>

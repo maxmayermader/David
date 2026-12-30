@@ -8,7 +8,7 @@ export function Slab({
   ...rest
 }: ComponentProps<"section">) {
   return (
-    <section className={`slab p-6 ${className}`} {...rest}>
+    <section className={`slab min-w-0 p-6 ${className}`} {...rest}>
       {children}
     </section>
   );

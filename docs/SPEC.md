@@ -157,17 +157,17 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 
 **FR-RAT-05 Tiers** (D-08, D-19): seven carving stages, each split into I/II/III:
 
-| Score  | Tier          | Body-map look                     |
-| ------ | ------------- | --------------------------------- |
-| 0–14   | **Quarry**    | rough, unpolished grey stone      |
-| 15–29  | **Block**     | cut block, matte                  |
-| 30–44  | **Roughed**   | chisel marks visible              |
-| 45–59  | **Chiselled** | form emerging, light veining      |
-| 60–74  | **Carved**    | clean white marble                |
-| 75–89  | **Polished**  | glossy marble, soft highlight     |
-| 90–100 | **David**     | luminous marble with gold veining |
+| Score  | Tier          | Body-map look                 |
+| ------ | ------------- | ----------------------------- |
+| 0–14   | **Quarry**    | slate grey, grainy            |
+| 15–29  | **Block**     | sandstone, matte              |
+| 30–44  | **Roughed**   | rose terracotta, chisel marks |
+| 45–59  | **Chiselled** | green marble, light veining   |
+| 60–74  | **Carved**    | blue marble, veined           |
+| 75–89  | **Polished**  | violet porphyry, glossy       |
+| 90–100 | **David**     | gilded, gold veining and glow |
 
-**FR-RAT-06 Body map.** A front and back view of an original, stylized contrapposto statue figure (SVG, our own drawing, D-19). Each muscle region is rendered in its tier's marble finish. Hover shows score, tier, top contributing exercises and trend. Clicking opens the muscle detail page (score history, contributing exercises, weekly volume).
+**FR-RAT-06 Body map.** A front and back view of an original, stylized contrapposto statue figure (SVG, our own drawing, D-19). Each muscle region is rendered in its tier's stone colour and finish, with a colour key under the figure. Hover shows score, tier, top contributing exercises and trend. Clicking opens the muscle detail page (score history, contributing exercises, weekly volume).
 
 **FR-RAT-07 Population comparison (optional toggle, D-07).** Off by default. When on, it shows an estimated percentile per exercise/muscle/overall against **Lifters** (people who train) or **Everyone** (general adult population, same sex and age band). It always carries an "estimate" label and a link to the method.
 
@@ -179,7 +179,7 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 
 **FR-OVL-02 Per-exercise settings:** rep (or seconds) range, target sets, increment, "progress by load or by level".
 
-**FR-OVL-03 Stall detection:** no e1RM gain in 3 sessions or 4 weeks → flag, with options (deload 10%, change rep range, swap variation).
+**FR-OVL-03 Stall detection:** no e1RM (holds: hold index) gain in 3 sessions and over 4 weeks → flag, with options (deload 10%, change rep range, swap variation).
 
 **FR-OVL-04 "Next workout" view:** pick a past workout (or a Garmin workout name seen in imports) → every exercise with its targets, printable on one screen.
 
@@ -199,6 +199,10 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 
 **FR-SYNC-01** Apply to the Garmin Connect Developer Program (Activity API). **Gate:** nothing below starts without approval.
 **FR-SYNC-02** Minimal account (email magic link), Garmin OAuth, a webhook that receives FIT files, a short-lived server store (Postgres) → the browser pulls new FITs into IndexedDB through the same import pipeline, then the server copy is deleted.
+
+---
+
+**Superseded in part (D-29, D-30):** Garmin's Personal API, a demo, an owner password and per-user keys are specified in [DEMO-AND-ACCESS.md](DEMO-AND-ACCESS.md) (FR-DEMO, FR-AUTH, FR-KEY). FR-SYNC-01/02 apply only if the partner programme is ever wanted.
 
 ---
 
@@ -230,7 +234,7 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 - **NFR-03 Correctness:** formula modules are pure functions with unit tests. Golden-file tests for FIT parsing.
 - **NFR-04 Durability:** IndexedDB schema is versioned with migrations. The app asks for persistent storage (`navigator.storage.persist()`) and nudges you to export a backup after big imports.
 - **NFR-05 Deploy:** Vercel, with no server functions in v1. Preview deploys per branch.
-- **NFR-06 Browsers:** latest Chrome, Safari, Firefox, Edge on desktop. Phones readable, not optimized.
+- **NFR-06 Browsers:** latest Chrome, Safari, Firefox, Edge on desktop. Phones: a top bar with a menu, and no page scrolls sideways.
 - **NFR-07 Transparency:** every score has a "How is this calculated?" popover showing its inputs.
 
 ## 13. Backlog (unscheduled)

@@ -42,6 +42,7 @@ import { formatDay, plural } from "@/lib/format";
 import { MUSCLE_NAME, type MuscleId } from "@/lib/muscles";
 import { usePrefs } from "@/lib/prefs/prefs";
 import { fromSI, roundTo } from "@/lib/units/units";
+import { NextSessionCard } from "@/components/overload/NextSessionCard";
 import { ExerciseRatingCard } from "@/components/ratings/ExerciseRatingCard";
 import { PrBadge, prText } from "./PrBadge";
 
@@ -190,6 +191,7 @@ export function ExerciseProgress() {
       </PageHeader>
       <p className="text-muted -mt-4 mb-6 text-sm">{primary.join(" · ")}</p>
       <ExerciseRatingCard exerciseKey={key} />
+      <NextSessionCard exerciseKey={key} />
 
       {sessions.length === 0 ? (
         <Slab>
@@ -343,8 +345,12 @@ export function ExerciseProgress() {
                       fill="none"
                       stroke="var(--chart-line)"
                       strokeWidth={2}
-                      shape={(p: { cx?: number; cy?: number }) =>
-                        p.cx === undefined || p.cy === undefined ? (
+                      shape={(p: {
+                        cx?: number;
+                        cy?: number;
+                        payload?: { pr?: number };
+                      }) =>
+                        p.payload?.pr === undefined ? (
                           <g />
                         ) : (
                           <circle
@@ -535,8 +541,12 @@ export function ExerciseProgress() {
                     />
                     <Scatter
                       dataKey="pr"
-                      shape={(p: { cx?: number; cy?: number }) =>
-                        p.cx === undefined || p.cy === undefined ? (
+                      shape={(p: {
+                        cx?: number;
+                        cy?: number;
+                        payload?: { pr?: number };
+                      }) =>
+                        p.payload?.pr === undefined ? (
                           <g />
                         ) : (
                           <circle
@@ -656,66 +666,71 @@ function SessionsTable({
     return <p className="text-muted text-sm">No sessions in this range.</p>;
   const isHold = ex.kind === "hold";
   return (
-    <table className="w-full text-sm" data-testid="sessions-table">
-      <thead>
-        <tr className="border-vein text-muted border-b text-left">
-          <th className="py-1.5 font-normal">Date</th>
-          <th className="py-1.5 font-normal">
-            {isHold ? "Best hold" : "Top set"}
-          </th>
-          {!isHold && (
-            <th className="py-1.5 text-right font-normal">
-              {useAdded ? "Added 1RM" : "e1RM"}
+    <div className="overflow-x-auto">
+      <table
+        className="w-full text-sm whitespace-nowrap [&_td+td]:pl-3 [&_th+th]:pl-3"
+        data-testid="sessions-table"
+      >
+        <thead>
+          <tr className="border-vein text-muted border-b text-left">
+            <th className="py-1.5 font-normal">Date</th>
+            <th className="py-1.5 font-normal">
+              {isHold ? "Best hold" : "Top set"}
             </th>
-          )}
-          <th className="py-1.5 text-right font-normal">Sets</th>
-          <th />
-        </tr>
-      </thead>
-      <tbody>
-        {sessions.map((s) => {
-          const e = useAdded ? s.bestAddedE1rmKg : s.bestE1rmKg;
-          return (
-            <tr key={s.activityId} className="border-vein/60 border-b">
-              <td className="py-1.5">
-                <Link
-                  className="hover:text-accent-text hover:underline"
-                  href={`/history/workout?id=${encodeURIComponent(s.activityId)}`}
-                >
-                  {formatDay(s.date)}
-                </Link>
-              </td>
-              <td className="py-1.5 tabular-nums">
-                {isHold
-                  ? s.bestHold
-                    ? `${ex.levels?.find((l) => l.id === s.bestHold!.level)?.name ?? ""} ${s.bestHold.seconds}s`.trim()
-                    : "–"
-                  : topSetText(s, ex, unit)}
-              </td>
-              {!isHold && (
-                <td className="py-1.5 text-right tabular-nums">
-                  {e !== undefined ? (
-                    <>
-                      {useAdded && e >= 0 ? "+" : ""}
-                      <UnitValue kind="load" si={e} />
-                    </>
-                  ) : (
-                    "–"
-                  )}
+            {!isHold && (
+              <th className="py-1.5 text-right font-normal">
+                {useAdded ? "Added 1RM" : "e1RM"}
+              </th>
+            )}
+            <th className="py-1.5 text-right font-normal">Sets</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {sessions.map((s) => {
+            const e = useAdded ? s.bestAddedE1rmKg : s.bestE1rmKg;
+            return (
+              <tr key={s.activityId} className="border-vein/60 border-b">
+                <td className="py-1.5">
+                  <Link
+                    className="hover:text-accent-text hover:underline"
+                    href={`/history/workout?id=${encodeURIComponent(s.activityId)}`}
+                  >
+                    {formatDay(s.date)}
+                  </Link>
                 </td>
-              )}
-              <td className="py-1.5 text-right tabular-nums">
-                {plural(s.sets.length, "set")}
-              </td>
-              <td className="py-1.5 pl-2 text-right">
-                {(byAct.get(s.activityId) ?? []).map((p) => (
-                  <PrBadge key={p.kind + p.setId} kind={p.kind} />
-                ))}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+                <td className="py-1.5 tabular-nums">
+                  {isHold
+                    ? s.bestHold
+                      ? `${ex.levels?.find((l) => l.id === s.bestHold!.level)?.name ?? ""} ${s.bestHold.seconds}s`.trim()
+                      : "–"
+                    : topSetText(s, ex, unit)}
+                </td>
+                {!isHold && (
+                  <td className="py-1.5 text-right tabular-nums">
+                    {e !== undefined ? (
+                      <>
+                        {useAdded && e >= 0 ? "+" : ""}
+                        <UnitValue kind="load" si={e} />
+                      </>
+                    ) : (
+                      "–"
+                    )}
+                  </td>
+                )}
+                <td className="py-1.5 text-right tabular-nums">
+                  {plural(s.sets.length, "set")}
+                </td>
+                <td className="py-1.5 pl-2 text-right">
+                  {(byAct.get(s.activityId) ?? []).map((p) => (
+                    <PrBadge key={p.kind + p.setId} kind={p.kind} />
+                  ))}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

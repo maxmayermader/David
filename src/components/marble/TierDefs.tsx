@@ -4,15 +4,18 @@ import type { TierId } from "@/lib/calc/tiers";
 
 export type PaintId = TierId | "unrated";
 
-/** Base colours: the statue stays marble-coloured in both themes (a white statue on black marble). */
+/**
+ * Base colours: each tier is its own stone (slate, sandstone, rose, green, blue, violet, gold), pale enough to still read
+ * as a statue on either theme. Names and numerals are always shown too, so colour is never the only cue.
+ */
 export const TIER_BASE: Record<PaintId, [string, string]> = {
-  quarry: ["#9a958d", "#7d7871"],
-  block: ["#b4afa6", "#9b968d"],
-  roughed: ["#c9c3b9", "#aea89e"],
-  chiselled: ["#dbd6cd", "#c3bdb3"],
-  carved: ["#eeebe4", "#d6d1c8"],
-  polished: ["#f7f5f0", "#e2ded6"],
-  david: ["#fdfbf6", "#ede7da"],
+  quarry: ["#989ca4", "#757a84"], // slate
+  block: ["#c4ab88", "#a48a66"], // sandstone
+  roughed: ["#d6a08c", "#b97862"], // rose terracotta
+  chiselled: ["#a5c4ae", "#7ea58c"], // green marble
+  carved: ["#b3cbe6", "#87a8cf"], // blue marble
+  polished: ["#d2bce3", "#ac8fc6"], // violet porphyry
+  david: ["#fbe6a6", "#dcb457"], // gilded
   unrated: ["#d8d3ca", "#cbc5bb"],
 };
 

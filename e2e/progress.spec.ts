@@ -43,13 +43,11 @@ test("progress from two sessions", async ({ page }) => {
   await expect(page.getByRole("button", { name: /168 lb/ })).toBeVisible();
 
   await page.goto("/import");
-  await page
-    .getByTestId("import-input")
-    .setInputFiles({
-      name: "garmin.zip",
-      mimeType: "application/zip",
-      buffer: await fixtureZip(),
-    });
+  await page.getByTestId("import-input").setInputFiles({
+    name: "garmin.zip",
+    mimeType: "application/zip",
+    buffer: await fixtureZip(),
+  });
   await expect(page.getByTestId("import-report")).toBeVisible({
     timeout: 20_000,
   });

@@ -145,12 +145,15 @@ export function MuscleDetail() {
                     dataKey="score"
                     stroke="var(--chart-line)"
                     strokeWidth={2}
-                    dot={{
-                      r: 4,
-                      fill: "var(--chart-line)",
-                      stroke: "var(--surface)",
-                      strokeWidth: 2,
-                    }}
+                    // A dot per training day smears into a dotted line once there are many.
+                    dot={
+                      history.length <= 30 && {
+                        r: 4,
+                        fill: "var(--chart-line)",
+                        stroke: "var(--surface)",
+                        strokeWidth: 2,
+                      }
+                    }
                     isAnimationActive={false}
                   />
                 </LineChart>

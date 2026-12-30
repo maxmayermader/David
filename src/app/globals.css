@@ -214,3 +214,20 @@ body {
   transform-box: fill-box;
   transform-origin: center;
 }
+
+/* Printing (FR-OVL-04): just the page content, black on white. */
+@media print {
+  aside {
+    display: none !important;
+  }
+  html,
+  body,
+  .slab {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+  .marble-bg::before {
+    display: none;
+  }
+}

@@ -2,6 +2,7 @@
 // Your data (SPEC FR-IMP-08, NFR-04): backup, restore, delete-all, and storage status.
 import { useEffect, useRef, useState } from "react";
 import { LibrarySummary } from "@/components/import/LibrarySummary";
+import { useLibraryMode } from "@/components/library/useLibraryMode";
 import { downloadBackup } from "@/components/import/backupDownload";
 import { Button } from "@/components/marble/primitives";
 import { deleteAllData, parseBackup, restoreBackup } from "@/lib/backup/backup";
@@ -35,6 +36,7 @@ function useStorageStatus() {
 
 export function DataSettings() {
   const storage = useStorageStatus();
+  const mode = useLibraryMode();
   const fileInput = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState<{
@@ -57,6 +59,14 @@ export function DataSettings() {
       setBusy(false);
     }
   };
+
+  if (mode === "demo")
+    return (
+      <p className="text-muted text-sm">
+        You&apos;re in the demo. Leave it to back up, restore or delete your own
+        data.
+      </p>
+    );
 
   return (
     <div className="flex flex-col gap-5">

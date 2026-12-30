@@ -167,7 +167,7 @@ export function BodyweightLog() {
                   <UnitValue kind="bodyweight" si={e.kg} />
                 </td>
                 <td className="text-muted py-1.5">
-                  {e.source === "fit" ? "Garmin" : "You"}
+                  {e.source === "manual" ? "You" : "Garmin"}
                 </td>
                 <td className="py-1.5 text-right">
                   <button

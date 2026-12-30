@@ -86,7 +86,8 @@ export interface BodyweightEntry {
   id: string;
   date: string;
   kg: number;
-  source: "fit" | "manual";
+  /** fit: the profile weight in an activity file. scale: a weigh-in synced from Garmin. */
+  source: "fit" | "scale" | "manual";
   activityId?: string;
 }
 

@@ -93,3 +93,50 @@ export const PERCENTILES = {
   lifters: [0, 5, 20, 50, 80, 97, 99.9],
   everyone: [0, 40, 65, 85, 96, 99.5, 99.99],
 } as const;
+
+/** §5 progressive overload (double progression). */
+export const OVERLOAD = {
+  /** A set below this share of the session's top load is a warm-up. */
+  warmupShare: 0.6,
+  defaultSets: 3,
+  repStep: 1,
+  secondStep: 2,
+  deloadFactor: 0.9,
+  /** After a deload, aim this far under the top of the range. */
+  deloadBelowTop: 2,
+  stallSessions: 3,
+  stallDays: 28,
+} as const;
+
+/** FR-PRO-03: recommended loads round to these plate steps. */
+export const PLATE_KG = { lb: 2.5 * 0.45359237, kg: 1.25 } as const;
+
+/** §6 running. */
+export const RUN = {
+  /** Efforts shorter than this don't predict races or set the running score. */
+  minScoredM: 3000,
+  riegelExponent: 1.06,
+  /** Predictions use the last 8 weeks. */
+  predictionDays: 56,
+  acuteDays: 7,
+  chronicDays: 28,
+  warnRatio: 1.3,
+  alertRatio: 1.5,
+  maxWeeklyGrowth: 1.1,
+} as const;
+
+/** §6 best-effort distances. `fastestS`: about the world record; anything quicker is a GPS glitch. */
+export const RUN_TARGETS = [
+  { id: "1k", name: "1 km", m: 1000, fastestS: 131 },
+  { id: "1mi", name: "1 mile", m: 1609.344, fastestS: 223 },
+  { id: "5k", name: "5K", m: 5000, fastestS: 755 },
+  { id: "10k", name: "10K", m: 10000, fastestS: 1571 },
+  { id: "half", name: "Half marathon", m: 21097.5, fastestS: 3400 },
+  { id: "marathon", name: "Marathon", m: 42195, fastestS: 7200 },
+] as const;
+
+/** §6 VDOT at Beginner, Novice, Intermediate, Advanced, Elite. Our estimates. */
+export const VDOT_STANDARDS = {
+  male: [30, 38, 45, 53, 63],
+  female: [26, 33, 39, 46, 55],
+} as const;

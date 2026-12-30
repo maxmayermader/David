@@ -1,6 +1,7 @@
 // IndexedDB via Dexie (NFR-04: versioned schema with migrations).
 // Add a new entry to SCHEMA for every change; never edit a shipped version.
 import Dexie, { type EntityTable } from "dexie";
+import { dbNameFor, getMode } from "@/lib/library/library";
 import type {
   Activity,
   BodyweightEntry,
@@ -12,7 +13,7 @@ import type {
   RunStream,
 } from "./types";
 
-export const DB_NAME = "the-david";
+export const DB_NAME = dbNameFor("local");
 
 export const SCHEMA: Array<{
   version: number;
@@ -69,7 +70,7 @@ let shared: DavidDb | null = null;
 export function getDb(): DavidDb {
   if (typeof indexedDB === "undefined")
     throw new Error("IndexedDB is not available here");
-  shared ??= openDb();
+  shared ??= openDb(dbNameFor(getMode()));
   return shared;
 }
 

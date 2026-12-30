@@ -38,29 +38,31 @@ function RowFields({
   const assisted = ex?.kind === "assisted";
   return (
     <li
-      className="border-vein/60 grid grid-cols-[1.5rem_minmax(0,2fr)_minmax(0,1.3fr)_5.5rem_7rem_2rem] items-end gap-3 border-t py-3"
+      className="border-vein/60 grid grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1fr)_2rem] items-end gap-3 border-t py-3 md:grid-cols-[1.5rem_minmax(0,2fr)_minmax(0,1.3fr)_5.5rem_7rem_2rem]"
       data-testid="logger-row"
     >
       <span className="text-muted pb-2 text-right text-sm tabular-nums">
         {index + 1}
       </span>
-      <ExerciseSelect
-        exercises={library.list}
-        value={row.exerciseKey}
-        aria-label={`Set ${index + 1} exercise`}
-        onChange={(exerciseKey) => {
-          const e = library.byKey.get(exerciseKey);
-          onChange({
-            ...row,
-            exerciseKey,
-            mode: e?.mode ?? "reps",
-            level: e?.levels?.length
-              ? (row.level ?? e.defaultLevel)
-              : undefined,
-          });
-        }}
-      />
-      <div>
+      <div className="col-span-2 md:col-span-1">
+        <ExerciseSelect
+          exercises={library.list}
+          value={row.exerciseKey}
+          aria-label={`Set ${index + 1} exercise`}
+          onChange={(exerciseKey) => {
+            const e = library.byKey.get(exerciseKey);
+            onChange({
+              ...row,
+              exerciseKey,
+              mode: e?.mode ?? "reps",
+              level: e?.levels?.length
+                ? (row.level ?? e.defaultLevel)
+                : undefined,
+            });
+          }}
+        />
+      </div>
+      <div className="col-span-2 col-start-2 row-start-2 md:col-span-1 md:col-start-3 md:row-start-1">
         {ex?.levels?.length ? (
           <LevelSelect
             exercise={ex}
@@ -83,7 +85,10 @@ function RowFields({
           </span>
         )}
       </div>
-      <Field label={timed ? "Seconds" : "Reps"}>
+      <Field
+        label={timed ? "Seconds" : "Reps"}
+        className="col-start-2 md:col-start-4"
+      >
         <Input
           type="number"
           min={0}
@@ -114,7 +119,7 @@ function RowFields({
       </Field>
       <Button
         variant="ghost"
-        className="px-2"
+        className="col-start-4 row-start-1 px-2 md:col-start-6"
         onClick={onRemove}
         aria-label={`Remove set ${index + 1}`}
       >

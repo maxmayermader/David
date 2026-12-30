@@ -172,7 +172,7 @@ Always labeled as estimates.
 
 Per exercise: range `[lo, hi]` (reps or seconds), `targetSets`, `increment`, `mode` (`load` | `level`).
 
-Defaults: barbell 6–10 reps, +5 lb · dumbbell 8–12, +5 lb/hand · machine/cable 10–15, +10 lb · weighted calisthenics 5–8, +5 lb · bodyweight reps 6–12, then next level or add weight · holds 8–15 s, then next level.
+Defaults: the range and increment come from each catalog entry (`catalog.ts`), 3 target sets, and `level` mode for exercises with a ladder. All can be changed per exercise (FR-OVL-02). New loads round to 2.5 lb / 1.25 kg.
 
 **Working sets** = not flagged warm-up AND load ≥ 60% of the session's top load for that exercise.
 
@@ -187,6 +187,14 @@ elif any working set < lo:
 else:
     repeat load, target +1 rep (or +2 s) on each set below hi
 ```
+
+Details:
+
+- Level ladders: only sets at the session's highest level count. "Already at the top" keeps the level.
+- Fewer than `targetSets` sets, all at `hi`: keep the load and fill up the sets before progressing.
+- Nothing to take off in a deload (bodyweight only, or the first level): repeat instead.
+- Assisted exercises progress by **less** assistance and deload by adding it.
+- No reps or times recorded: aim for `lo`. Weighted sets with no load logged can't get heavier.
 
 - **Stall (FR-OVL-03):** best session e1RM hasn't gone up in the last 3 sessions AND over 28 days → flag it.
 - The reason string is generated from whichever branch fired.
@@ -203,5 +211,8 @@ else:
   VDOT= VO2 / %max
   ```
   Predictions = solve VDOT back for each distance (bisection). Show the Riegel and VDOT predictions side by side.
-- **Running score:** VDOT through §3.2, with standards by sex and age band (seed male 20–29: 30 / 38 / 45 / 53 / 63, age-adjusted with the same A(age)). Percentile from the anchors in §4.2.
-- **ACWR:** `acute = distance in last 7 d`, `chronic = (distance in last 28 d)/4`, ratio = acute/chronic. Needs ≥ 28 days of data. Warn > 1.3, alert > 1.5. Suggested next week = `min(chronic·1.3, lastWeek·1.10)`.
+- **Running score:** VDOT through §3.2, with standards by sex and age band (male 20–29: 30 / 38 / 45 / 53 / 63; female: 26 / 33 / 39 / 46 / 55, both our estimates; age-adjusted with the same A(age)). Percentile from the anchors in §4.2.
+- **Which effort counts:** for each run, race-distance best efforts of ≥ 3 km and the whole run, on elapsed time (pauses count). The rating uses the last 365 days with the §4.1 decay; predictions use the strongest effort of the last 56 days.
+- **Glitch guard:** an effort faster than the world record for its distance, or above VDOT 90, is ignored.
+- **Treadmill:** when you corrected the distance on the watch, the record stream is stretched to the corrected total before efforts and splits are read.
+- **Load ratio (ACWR):** `acute = distance in last 7 d`, `chronic = (distance in last 28 d)/4`, ratio = acute/chronic; the same on time. Needs ≥ 28 days of history. Warn > 1.3, alert > 1.5. Suggested next 7 days, at most `min(chronic·1.3, max(acute, chronic)·1.10)`, so one easy week doesn't shrink the next.

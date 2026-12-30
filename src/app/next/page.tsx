@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/marble/EmptyState";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/marble/primitives";
+import { NextWorkout } from "@/components/overload/NextWorkout";
 
 export const metadata: Metadata = { title: "Next workout" };
 
 export default function Page() {
   return (
     <>
-      <PageHeader title="Next workout" kicker="Progressive overload" />
-      <EmptyState title="Nothing to chisel yet">
-        <p>
-          Double-progression targets for your next session arrive with Phase 6.
-        </p>
-      </EmptyState>
+      <div className="print:hidden">
+        <PageHeader title="Next workout" kicker="Progressive overload" />
+      </div>
+      <Suspense fallback={<p className="text-muted text-sm">Loading…</p>}>
+        <NextWorkout />
+      </Suspense>
     </>
   );
 }

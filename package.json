@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
-    "inspect-fit": "tsx scripts/inspect-fit.ts"
+    "inspect-fit": "tsx scripts/inspect-fit.ts",
+    "owner-password": "tsx scripts/owner-password.ts"
   },
   "dependencies": {
     "@garmin/fitsdk": "^21.223.0",

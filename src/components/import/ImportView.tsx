@@ -1,4 +1,5 @@
 "use client";
+import { useLibraryMode } from "@/components/library/useLibraryMode";
 import { Button, Slab } from "@/components/marble/primitives";
 import { ChiselProgress } from "./ChiselProgress";
 import { Dropzone } from "./Dropzone";
@@ -8,6 +9,15 @@ import { useImport } from "./useImport";
 
 export function ImportView() {
   const { state, start, cancel, reset } = useImport();
+  const mode = useLibraryMode();
+  if (mode === "demo")
+    return (
+      <Slab>
+        <p className="text-muted">
+          You&apos;re in the demo. Leave it to import your own workouts.
+        </p>
+      </Slab>
+    );
   return (
     <div className="flex flex-col gap-6">
       <LibrarySummary />

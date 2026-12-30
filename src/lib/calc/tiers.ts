@@ -15,7 +15,7 @@ export const TIERS = [
     blurb: "Roughed out, chisel marks showing",
   },
   { id: "chiselled", name: "Chiselled", min: 45, blurb: "The form emerges" },
-  { id: "carved", name: "Carved", min: 60, blurb: "Clean white marble" },
+  { id: "carved", name: "Carved", min: 60, blurb: "Clean carved marble" },
   { id: "polished", name: "Polished", min: 75, blurb: "Polished to a sheen" },
   { id: "david", name: "David", min: 90, blurb: "Masterpiece" },
 ] as const;

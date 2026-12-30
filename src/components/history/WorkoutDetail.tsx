@@ -15,7 +15,7 @@ import { UnitValue } from "@/components/marble/UnitValue";
 import { getDb } from "@/lib/db/db";
 import type { ExerciseSet } from "@/lib/db/types";
 import { exerciseLabel } from "@/lib/exercises/describe";
-import { formatDay, formatDuration } from "@/lib/format";
+import { formatDay, formatDuration, sportName } from "@/lib/format";
 import { garminLabel } from "@/lib/import/garmin-names";
 import {
   addSet,
@@ -24,6 +24,7 @@ import {
   resetSet,
   updateSet,
 } from "@/lib/workouts/edit";
+import { RunDetail } from "@/components/running/RunDetail";
 import { SetEditor } from "./SetEditor";
 import { useAnalytics } from "@/components/analytics/useAnalytics";
 import { PrBadge } from "@/components/exercises/PrBadge";
@@ -40,13 +41,13 @@ function SetE1rm({
   exercise?: ExerciseDef;
 }) {
   if (strength?.kind !== "lift")
-    return <span className="w-32" aria-hidden="true" />;
+    return <span className="w-24 md:w-32" aria-hidden="true" />;
   const added =
     exercise?.kind !== "weighted" && strength.addedE1rmKg !== undefined;
   const v = added ? strength.addedE1rmKg! : strength.e1rmKg;
   return (
     <span
-      className="text-muted w-32 text-xs tabular-nums"
+      className="text-muted w-24 text-xs whitespace-nowrap tabular-nums md:w-32"
       title={
         added
           ? "Estimated 1RM as added weight over bodyweight"
@@ -117,7 +118,14 @@ export function WorkoutDetail() {
   return (
     <>
       <PageHeader
-        title={a.workoutName ?? (a.kind === "run" ? "Run" : "Strength")}
+        title={
+          a.workoutName ??
+          (a.kind === "run"
+            ? "Run"
+            : a.kind === "strength"
+              ? "Strength"
+              : sportName(a.sport ?? "activity"))
+        }
         kicker={formatDay(a.localDate, {
           weekday: "long",
           month: "long",
@@ -138,7 +146,16 @@ export function WorkoutDetail() {
         {a.timerS ? <span>{formatDuration(a.timerS)}</span> : null}
         {a.kind === "strength" && <span>{counted} sets</span>}
         {a.distanceM ? <UnitValue kind="distance" si={a.distanceM} /> : null}
+        {a.kind === "run" && a.distanceM && a.timerS ? (
+          <UnitValue kind="pace" si={a.timerS / a.distanceM} />
+        ) : null}
         {a.avgHr ? <span>avg {a.avgHr} bpm</span> : null}
+        {a.kind === "run" && a.ascentM ? (
+          <span>
+            <UnitValue kind="elevation" si={a.ascentM} /> climbed
+          </span>
+        ) : null}
+        {a.subSport === "treadmill" && <span>treadmill</span>}
       </p>
       {a.notes && <p className="mb-6 max-w-2xl text-sm">{a.notes}</p>}
 
@@ -175,26 +192,26 @@ export function WorkoutDetail() {
                   {b.sets.map((s, i) => (
                     <li
                       key={s.id}
-                      className={`border-vein/60 flex items-center gap-4 border-t py-2 text-sm ${s.flags.probablySkipped ? "opacity-50" : ""}`}
+                      className={`border-vein/60 flex flex-wrap items-center gap-x-2 gap-y-1 border-t py-2 text-sm md:flex-nowrap md:gap-x-4 ${s.flags.probablySkipped ? "opacity-50" : ""}`}
                     >
                       <span className="text-muted w-6 text-right tabular-nums">
                         {i + 1}
                       </span>
-                      <span className="min-w-36">
+                      <span className="min-w-24 flex-1 md:min-w-36 md:flex-none">
                         <SetValue set={s} exercise={ex} />
                       </span>
                       <SetE1rm
                         strength={derived?.analytics.strength.get(s.id)}
                         exercise={ex}
                       />
-                      <span className="flex flex-1 flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="order-last flex w-full flex-wrap items-center gap-1.5 pl-10 text-[11px] empty:hidden md:order-none md:w-auto md:flex-1 md:pl-0 md:empty:flex">
                         {derived?.analytics.setPrs.get(s.id)?.map((k) => (
                           <PrBadge key={k} kind={k} />
                         ))}
                         {s.flags.probablySkipped && (
                           <Badge>pressed through</Badge>
                         )}
-                        {s.flags.noReps && (
+                        {s.flags.noReps && ex?.kind !== "hold" && (
                           <Badge tone="negative">no reps</Badge>
                         )}
                         {s.isWarmup && <Badge>warm-up</Badge>}
@@ -207,7 +224,7 @@ export function WorkoutDetail() {
                       </span>
                       <Button
                         variant="ghost"
-                        className="px-2 py-1"
+                        className="ml-auto px-2! py-1"
                         onClick={() => setEditing(s.id)}
                         aria-label={`Edit set ${i + 1} of ${b.label}`}
                       >
@@ -236,37 +253,41 @@ export function WorkoutDetail() {
             >
               Add a set
             </Button>
-            {confirmDelete ? (
-              <span className="ml-auto flex items-center gap-2 text-sm">
-                {a.source === "manual"
-                  ? "Delete this workout for good?"
-                  : "Delete it? It comes back if you import its file again."}
-                <Button
-                  variant="ghost"
-                  className="text-negative"
-                  onClick={async () => {
-                    await deleteWorkout(getDb(), a.id);
-                    router.push("/history");
-                  }}
-                >
-                  Delete
-                </Button>
-                <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
-                  Keep
-                </Button>
-              </span>
-            ) : (
-              <Button
-                variant="ghost"
-                className="text-negative ml-auto"
-                onClick={() => setConfirmDelete(true)}
-              >
-                Delete workout
-              </Button>
-            )}
           </div>
         </div>
       )}
+      {a.kind === "run" && <RunDetail activity={a} />}
+
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        {confirmDelete ? (
+          <span className="ml-auto flex items-center gap-2 text-sm">
+            {a.source === "manual"
+              ? "Delete this workout for good?"
+              : "Delete it? It comes back if you import its file again."}
+            <Button
+              variant="ghost"
+              className="text-negative"
+              onClick={async () => {
+                await deleteWorkout(getDb(), a.id);
+                router.push("/history");
+              }}
+            >
+              Delete
+            </Button>
+            <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
+              Keep
+            </Button>
+          </span>
+        ) : (
+          <Button
+            variant="ghost"
+            className="text-negative ml-auto"
+            onClick={() => setConfirmDelete(true)}
+          >
+            Delete workout
+          </Button>
+        )}
+      </div>
 
       <SetEditor
         set={editingSet}

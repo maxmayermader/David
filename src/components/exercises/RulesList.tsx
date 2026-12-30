@@ -51,7 +51,7 @@ export function RulesList({
                 className="h-4 w-4 accent-[var(--accent)]"
               />
             </label>
-            <div className="min-w-0 flex-1 text-sm">
+            <div className="min-w-0 flex-1 basis-[70%] text-sm sm:basis-0">
               <span>{describeMatch(r.match).join(" · ")}</span>
               <span className="text-muted mx-2">→</span>
               <strong className="font-medium">
@@ -60,12 +60,12 @@ export function RulesList({
                   : `Missing exercise (${r.target.exerciseKey})`}
               </strong>
               {r.builtIn && (
-                <span className="border-vein text-muted ml-2 rounded-full border px-2 py-0.5 text-[11px]">
+                <span className="border-vein text-muted ml-2 rounded-full border px-2 py-0.5 text-[11px] whitespace-nowrap">
                   built-in
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1">
+            <div className="ml-auto flex items-center gap-1">
               {confirming?.id === r.id ? (
                 <>
                   <span className="text-muted text-xs">

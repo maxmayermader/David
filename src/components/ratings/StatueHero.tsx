@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { BodyMap, type MuscleScores } from "@/components/bodymap/BodyMap";
 import { SectionLabel, Slab } from "@/components/marble/primitives";
+import { TIER_BASE } from "@/components/marble/TierDefs";
+import { TIERS } from "@/lib/calc/tiers";
 import { TierMedallion } from "@/components/marble/TierMedallion";
 import { buildRatings } from "@/lib/analytics/ratings";
 import { MUSCLE_NAME, MUSCLES, type MuscleId } from "@/lib/muscles";
@@ -112,12 +114,29 @@ export function StatueHero() {
         className="grid gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
         data-testid="statue-hero"
       >
-        <BodyMap
-          className="[&_svg]:max-w-[210px]"
-          scores={scores}
-          caption={caption}
-          onSelect={(m) => router.push(`/muscles/view?m=${m}`)}
-        />
+        <div>
+          <BodyMap
+            className="[&_svg]:max-w-[210px]"
+            scores={scores}
+            caption={caption}
+            onSelect={(m) => router.push(`/muscles/view?m=${m}`)}
+          />
+          <ul
+            className="text-muted mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs"
+            aria-label="Tier colours, lowest to highest"
+          >
+            {TIERS.map((t) => (
+              <li key={t.id} className="flex items-center gap-1">
+                <span
+                  className="border-vein inline-block h-3 w-3 rounded-[3px] border"
+                  style={{ background: TIER_BASE[t.id][0] }}
+                  aria-hidden="true"
+                />
+                {t.name}
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className="flex flex-col gap-5">
           <div data-testid="overall">
             <SectionLabel className="mb-2">Overall</SectionLabel>

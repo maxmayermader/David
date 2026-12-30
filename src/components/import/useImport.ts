@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ImportReport } from "@/lib/db/types";
+import { dbNameFor, getMode } from "@/lib/library/library";
 import type { Progress } from "@/lib/import/pipeline";
 import type { WorkerIn, WorkerOut } from "@/lib/import/worker";
 
@@ -57,7 +58,11 @@ export function useImport() {
         phase: "error",
         message: e.message || "The import worker crashed",
       });
-    w.postMessage({ type: "start", files } satisfies WorkerIn);
+    w.postMessage({
+      type: "start",
+      files,
+      dbName: dbNameFor(getMode()),
+    } satisfies WorkerIn);
   }, []);
 
   const cancel = useCallback(() => {

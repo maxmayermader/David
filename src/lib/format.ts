@@ -36,3 +36,12 @@ export function formatDuration(totalSeconds: number): string {
 export function formatMonth(day: string): string {
   return formatDay(day, { month: "long", year: "numeric" });
 }
+
+/** "skyDiving" → "Sky diving". */
+export const sportName = (s: string) => {
+  const words = s
+    .replace(/([A-Z])/g, " $1")
+    .replace(/_/g, " ")
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};

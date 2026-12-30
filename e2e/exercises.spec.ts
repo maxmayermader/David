@@ -23,13 +23,11 @@ async function fixtureZip(): Promise<Buffer> {
 
 test("map, edit and log", async ({ page }) => {
   await page.goto("/import");
-  await page
-    .getByTestId("import-input")
-    .setInputFiles({
-      name: "g.zip",
-      mimeType: "application/zip",
-      buffer: await fixtureZip(),
-    });
+  await page.getByTestId("import-input").setInputFiles({
+    name: "g.zip",
+    mimeType: "application/zip",
+    buffer: await fixtureZip(),
+  });
   await expect(page.getByTestId("import-report")).toBeVisible({
     timeout: 20_000,
   });

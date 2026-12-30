@@ -4,7 +4,9 @@ import type { BodyweightEntry } from "@/lib/db/types";
 const DAY_MS = 86_400_000;
 const dayNum = (d: string) => Date.parse(`${d}T00:00:00Z`) / DAY_MS;
 
-/** One value per day: a manual entry beats watch readings; several of the same source are averaged. */
+const TRUST = ["manual", "scale", "fit"] as const;
+
+/** One value per day: your own entry beats a synced weigh-in, which beats watch readings; several of the same source are averaged. */
 export function dailyBodyweight(
   entries: BodyweightEntry[],
 ): Array<{ date: string; kg: number }> {
@@ -12,8 +14,8 @@ export function dailyBodyweight(
   for (const e of entries) byDay.set(e.date, [...(byDay.get(e.date) ?? []), e]);
   return [...byDay.entries()]
     .map(([date, list]) => {
-      const manual = list.filter((x) => x.source === "manual");
-      const use = manual.length ? manual : list;
+      const top = TRUST.find((t) => list.some((x) => x.source === t));
+      const use = list.filter((x) => x.source === top);
       return { date, kg: use.reduce((s, x) => s + x.kg, 0) / use.length };
     })
     .sort((a, b) => a.date.localeCompare(b.date));

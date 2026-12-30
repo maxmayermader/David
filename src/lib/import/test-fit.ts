@@ -52,7 +52,14 @@ export interface FitOptions {
   weightKg?: number;
   heightM?: number;
   /** Run: metres per second, seconds. */
-  run?: { speed: number; seconds: number; hr?: number };
+  run?: {
+    speed: number | ((s: number) => number);
+    seconds: number;
+    hr?: number;
+    /** Seconds between records. */
+    every?: number;
+    ascentM?: number;
+  };
   /** Omit file_id serial/time (forces hash-based ids). */
   noFileId?: boolean;
 }
@@ -139,11 +146,15 @@ export function buildFit(o: FitOptions = {}): Uint8Array {
     }
   }
 
+  let distance = 0;
   if (o.run) {
-    for (let s = 0; s <= o.run.seconds; s += 1) {
+    const { speed, every = 1 } = o.run;
+    for (let s = 0; s <= o.run.seconds; s += every) {
+      if (s > 0)
+        distance += every * (typeof speed === "number" ? speed : speed(s));
       put(M.RECORD, {
         timestamp: at(s),
-        distance: o.run.speed * s,
+        distance,
         heartRate: o.run.hr ?? 150,
         enhancedAltitude: 300 + Math.sin(s / 60) * 5,
       });
@@ -163,7 +174,9 @@ export function buildFit(o: FitOptions = {}): Uint8Array {
     startTime: start,
     totalElapsedTime: t,
     totalTimerTime: t,
-    totalDistance: o.run ? o.run.speed * o.run.seconds : undefined,
+    totalDistance: o.run ? distance : undefined,
+    avgHeartRate: o.run?.hr,
+    totalAscent: o.run?.ascentM,
     sport: o.sport ?? (o.run ? "running" : "training"),
     subSport: o.subSport ?? (o.run ? "generic" : "strengthTraining"),
   });

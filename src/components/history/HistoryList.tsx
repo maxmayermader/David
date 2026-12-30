@@ -1,15 +1,51 @@
 "use client";
 import { useLiveQuery } from "dexie-react-hooks";
 import Link from "next/link";
+import { useState } from "react";
 import { useExercises } from "@/components/exercises/useLibrary";
+import { Segmented } from "@/components/marble/fields";
 import { EmptyState } from "@/components/marble/EmptyState";
 import { ButtonLink } from "@/components/marble/primitives";
 import { getDb } from "@/lib/db/db";
-import { UnitValue } from "@/components/marble/UnitValue";
-import { formatDay, formatDuration, formatMonth, plural } from "@/lib/format";
+import type { Activity, ActivityKind } from "@/lib/db/types";
+import { usePrefs } from "@/lib/prefs/prefs";
+import { formatMeasure, type Unit } from "@/lib/units/units";
+import {
+  formatDay,
+  formatDuration,
+  formatMonth,
+  plural,
+  sportName,
+} from "@/lib/format";
 import { garminLabel } from "@/lib/import/garmin-names";
 
+type Filter = "all" | ActivityKind;
+const FILTERS: Array<{ value: Filter; label: string }> = [
+  { value: "all", label: "All" },
+  { value: "strength", label: "Strength" },
+  { value: "run", label: "Runs" },
+  { value: "other", label: "Other" },
+];
+
 export function HistoryList() {
+  const { units } = usePrefs();
+  // Plain text: a unit button inside the row's link would open the workout instead of flipping.
+  const text = (si: number, unit: Unit) => {
+    const m = formatMeasure(si, unit);
+    return `${m.value} ${m.unit}`;
+  };
+  const distanceText = (a: Activity) =>
+    a.kind === "strength" || !a.distanceM
+      ? null
+      : [
+          text(a.distanceM, units.distance),
+          a.kind === "run" &&
+            a.timerS &&
+            text(a.timerS / a.distanceM, units.pace),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+  const [filter, setFilter] = useState<Filter>("all");
   const library = useExercises();
   const data = useLiveQuery(async () => {
     const db = getDb();
@@ -39,13 +75,25 @@ export function HistoryList() {
     );
 
   const months = new Map<string, typeof data>();
+  const kinds = new Set(data.map((r) => r.a.kind));
   for (const row of data) {
+    if (filter !== "all" && row.a.kind !== filter) continue;
     const m = formatMonth(row.a.localDate);
     months.set(m, [...(months.get(m) ?? []), row]);
   }
 
   return (
     <div className="flex flex-col gap-8" data-testid="history-list">
+      {kinds.size > 1 && (
+        <Segmented<Filter>
+          label="Show"
+          value={filter}
+          onChange={setFilter}
+          options={FILTERS.filter(
+            (f) => f.value === "all" || kinds.has(f.value),
+          )}
+        />
+      )}
       {[...months.entries()].map(([month, rows]) => (
         <section key={month}>
           <h2 className="small-caps-label text-muted mb-2">{month}</h2>
@@ -82,7 +130,7 @@ export function HistoryList() {
                             ? "Run"
                             : a.kind === "strength"
                               ? "Strength"
-                              : (a.sport ?? "Activity"))}
+                              : sportName(a.sport ?? "activity"))}
                       </span>
                       {a.source === "manual" && (
                         <span className="border-vein text-muted ml-2 rounded-full border px-2 py-0.5 text-[11px]">
@@ -94,9 +142,7 @@ export function HistoryList() {
                           ? names.slice(0, 5).join(" · ") +
                             (names.length > 5 ? ` +${names.length - 5}` : "")
                           : null}
-                        {a.kind === "run" && a.distanceM ? (
-                          <UnitValue kind="distance" si={a.distanceM} />
-                        ) : null}
+                        {distanceText(a)}
                       </span>
                     </span>
                     <span className="text-muted shrink-0 text-right text-sm tabular-nums">

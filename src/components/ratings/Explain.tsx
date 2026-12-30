@@ -16,7 +16,7 @@ import { fromSI } from "@/lib/units/units";
 
 const n1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
-function Explain({
+export function Explain({
   title,
   children,
   label = "How is this calculated?",
@@ -42,7 +42,7 @@ function Explain({
   );
 }
 
-function Row({ k, v }: { k: string; v: React.ReactNode }) {
+export function Row({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div className="border-vein/60 flex justify-between gap-4 border-b py-1">
       <dt className="text-muted">{k}</dt>
