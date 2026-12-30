@@ -9,7 +9,8 @@ async function fixtureZip(): Promise<Buffer> {
     "pull.fit",
     buildFit({
       workoutName: "Pull",
-      start: new Date("2026-12-05T18:00:00Z"),
+      // Recent, so it doesn't count as time off.
+      start: new Date(Date.now() - 3 * 86_400_000),
       steps: [{ category: "pullUp", exercise: "weightedPullUp" }],
       sets: [6, 6, 5].map((reps) => ({
         category: "pullUp" as const,
@@ -41,6 +42,8 @@ test("next workout targets follow your settings", async ({ page }) => {
   await page.goto("/next");
   const plan = page.getByTestId("next-workout");
   await expect(plan).toContainText("7, 7, 6 @ +100 lb");
+
+  await expect(plan).toContainText("Last time: 6, 6, 5 @ +100 lb");
 
   await plan.getByRole("link", { name: "Pull-up" }).click();
   await page.getByRole("button", { name: "Settings" }).click();

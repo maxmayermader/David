@@ -5,7 +5,7 @@ import { SectionLabel, Slab } from "@/components/marble/primitives";
 import { formatDay } from "@/lib/format";
 import { SettingsForm } from "./SettingsForm";
 import { StallNote } from "./StallNote";
-import { targetReason, targetSummary } from "./TargetView";
+import { setsSummary, targetReason, targetSummary } from "./TargetView";
 import { usePlans } from "./usePlans";
 
 export function NextSessionCard({ exerciseKey }: { exerciseKey: string }) {
@@ -14,7 +14,7 @@ export function NextSessionCard({ exerciseKey }: { exerciseKey: string }) {
   const ex = plans?.data.library.byKey.get(exerciseKey);
   const plan = plans?.plan(exerciseKey);
   if (!plans || !ex || !plan?.target) return null;
-  const { target, settings, stalled } = plan;
+  const { target, settings, last } = plan;
   return (
     <Slab className="mb-6 py-5" data-testid="next-session">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -35,7 +35,12 @@ export function NextSessionCard({ exerciseKey }: { exerciseKey: string }) {
         {targetReason(target, plans.unit)} · from{" "}
         {formatDay(target.from, { month: "short", day: "numeric" })}
       </p>
-      {stalled && <StallNote exercise={ex} />}
+      {last && (
+        <p className="text-muted mt-1 text-sm tabular-nums">
+          Last time: {setsSummary(last, ex, plans.unit)}
+        </p>
+      )}
+      <StallNote exercise={ex} plan={plan} />
       {editing && (
         <div className="border-vein mt-4 border-t pt-4">
           <SettingsForm

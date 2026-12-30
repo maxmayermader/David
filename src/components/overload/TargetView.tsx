@@ -10,7 +10,8 @@ const weight = (kg: number, unit: LoadUnit) =>
   `${roundTo(fromSI(kg, unit), unit === "lb" ? 0.5 : 0.25)} ${unit}`;
 
 function setText(s: TargetSet, ex: ExerciseDef, unit: LoadUnit): string {
-  const amount = s.seconds !== undefined ? `${s.seconds}s` : `${s.reps}`;
+  const amount =
+    s.seconds !== undefined ? `${Math.round(s.seconds)}s` : `${s.reps ?? "?"}`;
   const level = s.level
     ? `${ex.levels?.find((l) => l.id === s.level)?.name} `
     : "";
@@ -24,28 +25,37 @@ function setText(s: TargetSet, ex: ExerciseDef, unit: LoadUnit): string {
   return `${level}${amount}${load}`;
 }
 
+export const targetSummary = (t: Target, ex: ExerciseDef, unit: LoadUnit) =>
+  setsSummary(t.sets, ex, unit);
+
 /** Identical sets collapse to "3 × …"; otherwise each is listed. */
-export function targetSummary(
-  t: Target,
+export function setsSummary(
+  sets: TargetSet[],
   ex: ExerciseDef,
   unit: LoadUnit,
 ): string {
-  const parts = t.sets.map((s) => setText(s, ex, unit));
+  const parts = sets.map((s) => setText(s, ex, unit));
   if (parts.every((p) => p === parts[0]))
     return `${parts.length} × ${parts[0]}`;
   const loads = new Set(
-    t.sets.map((s) => `${s.loadKg ?? ""}/${s.assistKg ?? ""}/${s.level ?? ""}`),
+    sets.map((s) => `${s.loadKg ?? ""}/${s.assistKg ?? ""}/${s.level ?? ""}`),
   );
   if (loads.size > 1) return parts.join(", ");
-  const amounts = t.sets
-    .map((s) => (s.seconds !== undefined ? `${s.seconds}s` : `${s.reps}`))
+  const amounts = sets
+    .map((s) =>
+      s.seconds !== undefined
+        ? `${Math.round(s.seconds)}s`
+        : `${s.reps ?? "?"}`,
+    )
     .join(", ");
+  const { level, ...rest } = sets[0];
   const tail = setText(
-    { ...t.sets[0], reps: undefined, seconds: undefined },
+    { ...rest, reps: undefined, seconds: undefined },
     ex,
     unit,
-  ).replace("undefined", "");
-  return `${amounts}${tail}`;
+  ).replace("?", "");
+  const name = ex.levels?.find((l) => l.id === level)?.name;
+  return `${name ? `${name} ` : ""}${amounts}${tail}`;
 }
 
 export function targetReason(t: Target, unit: LoadUnit): string {

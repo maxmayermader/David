@@ -8,7 +8,7 @@ import { Button, ButtonLink, Slab } from "@/components/marble/primitives";
 import { formatDay } from "@/lib/format";
 import { templates } from "@/lib/overload/plan";
 import { StallNote } from "./StallNote";
-import { targetReason, targetSummary } from "./TargetView";
+import { setsSummary, targetReason, targetSummary } from "./TargetView";
 import { usePlans } from "./usePlans";
 
 export function NextWorkout() {
@@ -96,7 +96,12 @@ export function NextWorkout() {
                 <p className="text-muted text-xs">
                   {targetReason(p.target, unit)}
                 </p>
-                {p.stalled && <StallNote exercise={ex} />}
+                {p.last && (
+                  <p className="text-muted text-xs tabular-nums">
+                    Last time: {setsSummary(p.last, ex, unit)}
+                  </p>
+                )}
+                <StallNote exercise={ex} plan={p} />
               </li>
             );
           })}

@@ -16,7 +16,7 @@ export interface PR {
   date: string;
   activityId: string;
   setId: string;
-  /** e1rm: kg · reps: reps (at loadKg) · level: level index · hold: seconds (at levelIndex). */
+  /** e1rm: kg (added weight for bodyweight and assisted exercises) · reps: reps (at loadKg) · level: level index · hold: seconds (at levelIndex). */
   value: number;
   previous?: number;
   loadKg?: number;
@@ -178,7 +178,9 @@ export function buildAnalytics({
       })
       .sort((x, y) => x.startUtc.localeCompare(y.startUtc));
 
-    let bestE1rm = 0;
+    // Bodyweight and assisted records are judged and shown as added weight, like the rest of the app.
+    const addedOnly = ex.kind === "bodyweight" || ex.kind === "assisted";
+    let bestE1rm: number | undefined;
     let bestLevel = 0;
     const bestRepsAtLoad = new Map<number, number>(); // load key → best reps at that load
     const bestHoldAtLevel = new Map<number, number>();
@@ -236,8 +238,9 @@ export function buildAnalytics({
         date: sess.date,
         activityId: sess.activityId,
       };
-      if (sess.bestE1rmKg !== undefined) {
-        if (!first && sess.bestE1rmKg > bestE1rm + 1e-9) {
+      const record = addedOnly ? sess.bestAddedE1rmKg : sess.bestE1rmKg;
+      if (sess.bestE1rmKg !== undefined && record !== undefined) {
+        if (!first && record > (bestE1rm ?? -Infinity) + 1e-9) {
           const s = sess.sets.find((x) => {
             const st = strength.get(x.id);
             return (
@@ -249,12 +252,12 @@ export function buildAnalytics({
             ...common,
             kind: "e1rm",
             setId: s.id,
-            value: sess.bestE1rmKg,
-            previous: bestE1rm || undefined,
+            value: record,
+            previous: bestE1rm,
           });
           mark(s.id, "e1rm");
         }
-        bestE1rm = Math.max(bestE1rm, sess.bestE1rmKg);
+        bestE1rm = Math.max(bestE1rm ?? -Infinity, record);
         trend =
           trend === undefined
             ? sess.bestE1rmKg
@@ -292,8 +295,15 @@ export function buildAnalytics({
       }
       for (const [lk, s] of sessionBest)
         bestRepsAtLoad.set(lk, Math.max(bestRepsAtLoad.get(lk) ?? 0, s.reps!));
-      // Holds: a new level, or a longer hold at a level.
+      // Holds: a new level, or a longer hold at a level. Only the longest set at each level can earn one.
+      const longest = new Map<number, ExerciseSet>();
       for (const s of sess.sets) {
+        const st = strength.get(s.id);
+        if (st?.kind !== "hold" || st.levelIndex === undefined) continue;
+        const cur = longest.get(st.levelIndex);
+        if (!cur || st.seconds > cur.durationS!) longest.set(st.levelIndex, s);
+      }
+      for (const [, s] of [...longest].sort(([a], [b]) => a - b)) {
         const st = strength.get(s.id);
         if (st?.kind !== "hold" || st.levelIndex === undefined) continue;
         if (!first && st.levelIndex > bestLevel) {

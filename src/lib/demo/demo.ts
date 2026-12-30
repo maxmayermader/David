@@ -41,7 +41,7 @@ const DAYS: Array<{ title: string; plan: Plan[] }> = [
         note: (w) => (w < 14 ? "Planche lean" : "Tuck planche"),
         seconds: (w) => (w < 14 ? 12 + w : 13 + Math.floor((w - 14) / 2)),
       },
-      lift("lateralRaise", "dumbbellLateralRaise", [15, 0.3], [12, 11, 10]),
+      lift("lateralRaise", "dumbbellLateralRaise", [15, 0.3], [15, 14, 13]),
     ],
   },
   {

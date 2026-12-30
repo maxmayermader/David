@@ -30,12 +30,14 @@ export function prText(
   unit: "lb" | "kg",
 ): string {
   const w = (kg: number) => `${roundTo(fromSI(kg, unit), 0.5)} ${unit}`;
+  const added = ex?.kind === "bodyweight" || ex?.kind === "assisted";
+  const signed = (kg: number) => (added && kg >= 0 ? "+" : "") + w(kg);
   const lvl = (id?: string) =>
     ex?.levels?.find((l) => l.id === id)?.name ?? id ?? "";
   const name = ex?.name ?? p.exerciseKey;
   switch (p.kind) {
     case "e1rm":
-      return `${name}: e1RM ${w(p.value)}${p.previous ? ` (was ${w(p.previous)})` : ""}`;
+      return `${name}: ${added ? "added 1RM" : "e1RM"} ${signed(p.value)}${p.previous !== undefined ? ` (was ${signed(p.previous)})` : ""}`;
     case "reps": {
       const load = p.loadKg
         ? ex?.kind === "weighted"

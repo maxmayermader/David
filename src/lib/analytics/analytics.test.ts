@@ -71,9 +71,9 @@ describe("pull-up e1RM over three sessions (Phase 4 exit: hand calculation)", ()
     expect(s[0].totalReps).toBe(5);
   });
 
-  it("e1RM PR on session 2 only; a rep PR at a lighter load", () => {
+  it("e1RM PR (added weight) on session 2 only; a rep PR at a lighter load", () => {
     expect(a.prs.map((p) => [p.date, p.kind, p.value])).toEqual([
-      ["2026-12-04", "e1rm", expect.closeTo(119.132, 3)],
+      ["2026-12-04", "e1rm", expect.closeTo(39.132, 3)],
       ["2026-12-04", "reps", 8],
     ]);
     expect(a.setPrs.get(sets[2].id)).toEqual(["e1rm", "reps"]);
@@ -89,6 +89,35 @@ describe("pull-up e1RM over three sessions (Phase 4 exit: hand calculation)", ()
 });
 
 describe("holds and levels", () => {
+  const hold = (id: string, date: string, level: string, durationS: number) =>
+    set(id, date, {
+      exerciseKey: "planche_hold",
+      level,
+      mode: "time",
+      durationS,
+    });
+  it("a session earns one record per level, for its longest hold", () => {
+    const a = build(
+      [
+        act("r1", "2026-12-01"),
+        act("r2", "2026-12-05"),
+        act("r3", "2026-12-09"),
+      ],
+      [
+        hold("r1", "2026-12-01", "lean", 16),
+        hold("r2", "2026-12-05", "lean", 17),
+        hold("r2", "2026-12-05", "lean", 18),
+        hold("r2", "2026-12-05", "lean", 17),
+        hold("r3", "2026-12-09", "tuck", 8),
+        hold("r3", "2026-12-09", "tuck", 10),
+      ],
+    );
+    expect(a.prs.map((p) => [p.date, p.kind, p.value, p.previous])).toEqual([
+      ["2026-12-09", "level", 2, 1],
+      ["2026-12-05", "hold", 18, 16],
+    ]);
+  });
+
   it("new level and longer holds at a level are PRs", () => {
     const acts = [
       act("h1", "2026-12-01"),

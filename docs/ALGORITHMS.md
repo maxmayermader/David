@@ -176,28 +176,36 @@ Defaults: the range and increment come from each catalog entry (`catalog.ts`), 3
 
 **Working sets** = not flagged warm-up AND load ≥ 60% of the session's top load for that exercise.
 
-```
-last = most recent session of the exercise (working sets only)
-if every working set reached hi (and #sets ≥ targetSets):
-    mode=load  → next load = last load + increment, target lo reps
-    mode=level → next progression level, target lo (reps or seconds)
-elif any working set < lo:
-    if this also happened last session → deload: load −10% (or one level down), target hi−2
-    else → repeat same load, same targets
-else:
-    repeat load, target +1 rep (or +2 s) on each set below hi
-```
+The first rule that fits wins:
+
+| #   | When                                                                             | Next session                                                                   |
+| --- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 1   | Nothing counted last time                                                        | Aim for `lo` and count                                                         |
+| 2   | ≥ 21 days since the last session (≥ 42)                                          | Ease back in: 10% (20%) lighter                                                |
+| 3   | The last session was a **light** one, and the harder work before it was in range | Back to the harder session's load and reps, at most 12% more load moved        |
+| 4   | Every working set reached `hi`, and #sets ≥ `targetSets`                         | Mode `load`: + increment, aim for `lo`. Mode `level`: next level, aim for `lo` |
+| 5   | Stalled, with no light session in the last 4                                     | One easier session (deload)                                                    |
+| 6   | Even the best set was under `lo`                                                 | The load where `lo` is realistic (Epley, from the average reps)                |
+| 7   | Any set under `lo`, twice running                                                | Deload, then rebuild from there                                                |
+| 8   | Any set under `lo`                                                               | Same load, every set to `lo`                                                   |
+| 9   | Too few sets, all at `hi`                                                        | Fill up the sets first                                                         |
+| 10  | Same load and no more total reps than the session before                         | +1 rep (+2 s) on the weakest set only                                          |
+| 11  | Otherwise                                                                        | +1 rep (+2 s) on each set below `hi`                                           |
 
 Details:
 
+- **Load moved** counts the bodyweight share (§2), so a deload on a +90 lb pull-up takes 10% off bodyweight plus 90 lb. Without a known bodyweight, the entered load is used.
+- **Deload:** 10% off the load moved, at least one plate step. Reps: one fewer than Epley predicts at that load, within `[lo, hi−2]`. Exercises with a ladder go one level down at `hi−2`. With nothing to take off: a third fewer reps or seconds.
+- **Light session:** compared with the 3 before it, an easier level, a load under 95% that extra reps don't make up for (Epley), or ≤ 75% of the average reps at the same load.
+- **Bigger jumps:** every set 2+ reps over `hi` earns one more increment (up to 3), never more than 10% of the load moved.
+- **Jumps too big for the lift** (weighted exercises): if Epley says `lo` isn't reachable at the next load, get every set to the reps that make it reachable first (up to `hi+5`).
+- Back-off sets keep their own load when the load repeats.
 - Level ladders: only sets at the session's highest level count. "Already at the top" keeps the level.
-- Fewer than `targetSets` sets, all at `hi`: keep the load and fill up the sets before progressing.
-- Nothing to take off in a deload (bodyweight only, or the first level): repeat instead.
 - Assisted exercises progress by **less** assistance and deload by adding it.
-- No reps or times recorded: aim for `lo`. Weighted sets with no load logged can't get heavier.
-
-- **Stall (FR-OVL-03):** best session e1RM hasn't gone up in the last 3 sessions AND over 28 days → flag it.
-- The reason string is generated from whichever branch fired.
+- Weighted sets with no load logged can't get heavier.
+- **Stall (FR-OVL-03):** best session e1RM hasn't gone up in the last 3 sessions AND over 28 days → flag it. For bodyweight and assisted exercises, neither the total nor the added e1RM may have gone up. If it's still stalled after a deload, suggest a new range or a variation instead.
+- The reason string is generated from whichever rule fired.
+- The thresholds (`OVERLOAD` in `config.ts`) are common coaching rules of thumb, not measured values.
 
 ## 6. Running (v1.1)
 

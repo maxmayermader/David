@@ -106,6 +106,24 @@ export const OVERLOAD = {
   deloadBelowTop: 2,
   stallSessions: 3,
   stallDays: 28,
+  /** No second stall deload within this many sessions of a lighter one. */
+  deloadCooldown: 4,
+  /** Lighter than this share of the recent load (or reps, at the same load) = a light session. */
+  lightLoad: 0.95,
+  lightReps: 0.75,
+  /** Look this many sessions back for the load to return to. */
+  returnLookback: 3,
+  /** Largest jump in load moved when returning from a light session. */
+  returnMaxJump: 1.12,
+  /** Days off before easing back in: 10% lighter, then 20%. */
+  breakDays: 21,
+  longBreakDays: 42,
+  longBreakFactor: 0.8,
+  /** Every set this many reps over the top earns one more increment, up to `maxIncrements`. */
+  extraRepsPerIncrement: 2,
+  maxIncrements: 3,
+  /** Most reps past the top asked for before a big jump. */
+  maxEarnReps: 5,
 } as const;
 
 /** FR-PRO-03: recommended loads round to these plate steps. */

@@ -55,7 +55,9 @@ test("progress from two sessions", async ({ page }) => {
   // Dashboard: weekly volume and the 1RM record from the second session.
   await page.goto("/");
   await expect(page.getByTestId("chart-weekly")).toBeVisible();
-  await expect(page.getByTestId("pr-timeline")).toContainText("Pull-up: e1RM");
+  await expect(page.getByTestId("pr-timeline")).toContainText(
+    "Pull-up: added 1RM",
+  );
 
   // Exercise page: charts and the record ring.
   await page.goto("/exercises/view?key=pull_up");

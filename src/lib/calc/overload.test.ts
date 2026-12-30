@@ -6,6 +6,7 @@ import {
   isStalled,
   nextTarget,
   reasonText,
+  type OverloadContext,
   type OverloadSession,
   type OverloadSet,
 } from "./overload";
@@ -107,6 +108,146 @@ describe("double progression, reps (ALGORITHMS §5)", () => {
   it("weighted sets without a load can't get heavier", () => {
     const t = run("bench_press", [sets(undefined, 8, 8, 8)]);
     expect(t.action).toBe("noLoad");
+  });
+});
+
+describe("smarter targets (D-34)", () => {
+  // bench: range 5–8
+  const plan = (
+    key: string,
+    history: OverloadSet[][],
+    context: OverloadContext = {},
+    bodyweightKg?: number,
+  ) =>
+    nextTarget(
+      ex(key),
+      history.map((s, i) => ({
+        ...session(`2026-12-0${i + 1}`, s),
+        bodyweightKg,
+      })),
+      defaultSettings(ex(key)),
+      PLATE_KG.lb,
+      context,
+    )!;
+  const stuck = [6, 6, 5];
+  const at = (load: number, ...r: number[]) => sets(load, ...r);
+
+  it("stalled → a lighter session with real numbers", () => {
+    const h = [1, 2, 3, 4].map(() => at(167.5, ...stuck));
+    const t = plan("bench_press", h, { stalled: true });
+    expect(t.action).toBe("stallDeload");
+    expect(loads(t)).toEqual([150, 150, 150]);
+    expect(reps(t)).toEqual([6, 6, 6]);
+    expect(text(t)).toBe(
+      "Stalled → one easier session (17.5 lb lighter), then back to your last numbers",
+    );
+  });
+
+  it("after the light session → back to the old numbers, not another deload", () => {
+    const h = [
+      ...[1, 2, 3, 4].map(() => at(167.5, ...stuck)),
+      at(150, 6, 6, 6),
+    ];
+    const t = plan("bench_press", h, { stalled: true });
+    expect(t.action).toBe("return");
+    expect(loads(t)).toEqual([167.5, 167.5, 167.5]);
+    expect(reps(t)).toEqual(stuck);
+    // Still flagged the session after, but one deload was enough.
+    const later = plan("bench_press", [...h, at(167.5, ...stuck)], {
+      stalled: true,
+    });
+    expect(later.action).toBe("addReps");
+  });
+
+  it("a stalled lift that hits the top still goes up", () => {
+    const t = plan("bench_press", [at(200, 8, 8, 8)], { stalled: true });
+    expect(t.action).toBe("moreLoad");
+  });
+
+  it("bodyweight lifts deload on the whole load moved", () => {
+    // 80 kg + 90 lb = 266.4 lb; 10% is 26.6 → 63.4 → 62.5 lb
+    const t = plan("pull_up", [at(90, 6, 6, 5)], { stalled: true }, 80);
+    expect(loads(t)).toEqual([62.5, 62.5, 62.5]);
+  });
+
+  it("no load to take off → a third fewer reps, then back", () => {
+    const h = [at(0, 6, 6, 6)];
+    const t = plan("pull_up", h, { stalled: true });
+    expect(reps(t)).toEqual([4, 4, 4]);
+    expect(reps(plan("pull_up", [...h, at(0, 4, 4, 4)]))).toEqual([6, 6, 6]);
+  });
+
+  it("lighter with more reps is a choice, not a light day", () => {
+    const t = plan("bench_press", [at(200, 5, 5, 5), at(185, 8, 8, 8)]);
+    expect(t.action).toBe("moreLoad");
+  });
+
+  it("a failed load is rebuilt from the deload, not returned to", () => {
+    const t = plan("bench_press", [
+      at(200, 4, 4, 4),
+      at(200, 4, 4, 4),
+      at(180, 6, 6, 6),
+    ]);
+    expect(t.action).toBe("addReps");
+    expect(loads(t)).toEqual([180, 180, 180]);
+  });
+
+  it("time off: 10% lighter after 3 weeks, 20% after 6", () => {
+    const h = [at(200, 8, 8, 8)];
+    expect(plan("bench_press", h, { today: "2026-12-21" }).action).toBe(
+      "moreLoad",
+    );
+    const t = plan("bench_press", h, { today: "2026-12-22" });
+    expect(t.action).toBe("comeback");
+    expect(loads(t)[0]).toBe(180);
+    expect(loads(plan("bench_press", h, { today: "2027-01-12" }))[0]).toBe(160);
+  });
+
+  it("no more reps than last time → one rep on the weakest set", () => {
+    const t = plan("bench_press", [at(200, 7, 6, 6), at(200, 7, 6, 6)]);
+    expect(t.action).toBe("oneRep");
+    expect(reps(t)).toEqual([7, 6, 7]);
+  });
+
+  it("even the best set under the range → a load where the bottom is realistic", () => {
+    // 4 reps at 200 → 5 reps at 200 × 1.133 / 1.167 = 194.3 → 192.5
+    const t = plan("bench_press", [at(200, 4, 4, 4)]);
+    expect(t.action).toBe("tooHeavy");
+    expect(loads(t)[0]).toBe(192.5);
+    expect(reps(t)).toEqual([5, 5, 5]);
+  });
+
+  it("back-off sets keep their own load", () => {
+    const t = plan("bench_press", [[...at(200, 6, 6), ...at(170, 7)]]);
+    expect(loads(t)).toEqual([200, 200, 170]);
+    expect(reps(t)).toEqual([7, 7, 8]);
+  });
+
+  it("a deload on a wide range asks for reps you can do", () => {
+    // lateral raise 12–20: 11 reps at 22.5 predicts 16 at 20, so aim for 15 (not 18)
+    const h = [at(22.5, 12, 11, 10), at(22.5, 12, 11, 10)];
+    const t = plan("lateral_raise", h);
+    expect(t.action).toBe("deload");
+    expect(loads(t)[0]).toBe(20);
+    expect(reps(t)[0]).toBe(15);
+  });
+
+  it("far past the top → a bigger jump, within 10%", () => {
+    expect(loads(plan("bench_press", [at(200, 12, 12, 12)]))[0]).toBe(215);
+    expect(loads(plan("bench_press", [at(100, 14, 14, 14)]))[0]).toBe(110);
+  });
+
+  it("a big jump for a small lift is earned with extra reps first", () => {
+    const lateral = ex("lateral_raise");
+    const [lo, hi] = lateral.range;
+    const t = plan("lateral_raise", [at(10, hi, hi, hi)]);
+    expect(t.action).toBe("earnLoad");
+    expect(reps(t)[0]).toBe(hi + 1);
+    expect(text(t)).toContain("% jump → get every set to");
+    const ready = t.info.hi;
+    const up = plan("lateral_raise", [at(10, ready, ready, ready)]);
+    expect(up.action).toBe("moreLoad");
+    expect(reps(up)[0]).toBe(lo);
   });
 });
 

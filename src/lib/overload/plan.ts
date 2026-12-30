@@ -6,8 +6,10 @@ import {
   defaultSettings,
   isStalled,
   nextTarget,
+  recentlyLight,
   type OverloadSettings,
   type Target,
+  type TargetSet,
 } from "@/lib/calc/overload";
 import type { ExerciseDef } from "@/lib/exercises/types";
 
@@ -41,6 +43,22 @@ export interface Plan {
   settings: OverloadSettings;
   target: Target | null;
   stalled: boolean;
+  /** Stalled even though a lighter session was done lately, so another deload isn't the answer. */
+  afterDeload: boolean;
+  /** Sets of the session the target builds on. */
+  last?: TargetSet[];
+}
+
+/** Undefined when nothing was counted, so there's nothing useful to show. */
+function lastSets(ex: ExerciseDef, s: Session | undefined) {
+  const timed = ex.mode === "time";
+  if (!s?.sets.some((x) => (timed ? x.durationS : x.reps))) return undefined;
+  return s.sets.map((x) => ({
+    ...(timed ? { seconds: x.durationS } : { reps: x.reps }),
+    loadKg: x.loadKg,
+    assistKg: x.assistKg,
+    level: ex.levels ? (x.level ?? ex.defaultLevel) : undefined,
+  }));
 }
 
 export function planFor(
@@ -48,22 +66,33 @@ export function planFor(
   sessions: Session[],
   saved: Partial<OverloadSettings> | undefined,
   plateKg: number,
+  today?: string,
 ): Plan {
   const settings = { ...defaultSettings(ex), ...saved };
-  const target = nextTarget(
-    ex,
-    sessions.map((s) => ({ date: s.date, sets: s.sets })),
+  const series = (pick: (s: Session) => number | undefined) =>
+    sessions.flatMap((s) => {
+      const value = pick(s);
+      return value === undefined ? [] : [{ date: s.date, value }];
+    });
+  // With bodyweight in the lift, either more weight added or more moved in all counts as progress.
+  const stalled =
+    ex.mode === "time"
+      ? isStalled(series((s) => s.bestHold?.index ?? s.bestHold?.seconds))
+      : isStalled(series((s) => s.bestE1rmKg)) &&
+        (ex.kind === "weighted" || isStalled(series((s) => s.bestAddedE1rmKg)));
+  const history = sessions.map((s) => ({
+    date: s.date,
+    sets: s.sets,
+    bodyweightKg: s.bodyweightKg,
+  }));
+  const target = nextTarget(ex, history, settings, plateKg, { stalled, today });
+  return {
     settings,
-    plateKg,
-  );
-  const points = sessions.flatMap((s) => {
-    const value =
-      ex.mode === "time"
-        ? (s.bestHold?.index ?? s.bestHold?.seconds)
-        : s.bestE1rmKg;
-    return value === undefined ? [] : [{ date: s.date, value }];
-  });
-  return { settings, target, stalled: isStalled(points) };
+    target,
+    stalled,
+    afterDeload: stalled && recentlyLight(ex, history),
+    last: lastSets(ex, sessions[sessions.length - 1]),
+  };
 }
 
 export interface Template {

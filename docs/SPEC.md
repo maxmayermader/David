@@ -141,7 +141,7 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 
 **FR-STR-03 History.** Calendar heatmap of training days; workout list with detail (sets table, e1RM per set, PR badges).
 
-**FR-STR-04 PRs.** Detect e1RM PRs, rep PRs at a given load, new progression levels and longer holds at a level, from the second session of an exercise on (D-26). Show a timeline.
+**FR-STR-04 PRs.** Detect e1RM PRs, rep PRs at a given load, new progression levels and longer holds at a level, from the second session of an exercise on (D-26). One hold record per level per session. Bodyweight and assisted 1RM records are in added weight (D-35). Show a timeline.
 
 **FR-STR-05 Weekly volume per muscle.** Hard sets per muscle per week (primary = 1, secondary = 0.5), shown as a stacked chart by region (Push/Pull/Legs/Core) plus a per-muscle table (D-26).
 
@@ -175,11 +175,11 @@ Also in Garmin's catalog, so no stand-in needed: L-sit / Hanging L-sit / Ring L-
 
 ## 8. Progressive overload (v1)
 
-**FR-OVL-01 Next-session target** per exercise using double progression ([ALGORITHMS §5](ALGORITHMS.md)): weight × reps per working set, or the next progression level / hold time, with a one-line reason ("All 3 sets hit 10 reps → +5 lb, aim for 6").
+**FR-OVL-01 Next-session target** per exercise using double progression ([ALGORITHMS §5](ALGORITHMS.md)): weight × reps per working set, or the next progression level / hold time, with a one-line reason ("All 3 sets hit 10 reps → +5 lb, aim for 6"), shown beside what you did last time. Targets react to stalls, time off, light sessions, missed ranges and lack of progress (D-34).
 
 **FR-OVL-02 Per-exercise settings:** rep (or seconds) range, target sets, increment, "progress by load or by level".
 
-**FR-OVL-03 Stall detection:** no e1RM (holds: hold index) gain in 3 sessions and over 4 weeks → flag, with options (deload 10%, change rep range, swap variation).
+**FR-OVL-03 Stall detection:** no e1RM (holds: hold index) gain in 3 sessions and over 4 weeks → flag, and the target becomes a deload with real numbers. If that doesn't help, suggest a new rep range or a variation.
 
 **FR-OVL-04 "Next workout" view:** pick a past workout (or a Garmin workout name seen in imports) → every exercise with its targets, printable on one screen.
 

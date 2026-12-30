@@ -2,6 +2,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback } from "react";
 import { useAnalytics } from "@/components/analytics/useAnalytics";
+import { todayLocal } from "@/components/marble/fields";
 import { PLATE_KG } from "@/lib/calc/config";
 import { getDb } from "@/lib/db/db";
 import { getAllSettings, planFor, type Plan } from "@/lib/overload/plan";
@@ -20,6 +21,7 @@ export function usePlans() {
         data.analytics.sessions.get(key) ?? [],
         saved.get(key),
         PLATE_KG[unit],
+        todayLocal(),
       );
     },
     [data, saved, unit],
